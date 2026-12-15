@@ -14,10 +14,17 @@ const INITIAL_VALUES = {
 /**
  * Form for creating a directory listing linked to a registered business.
  */
-export function ListingSubmissionForm({ businesses: providedBusinesses, onSuccess }) {
+export function ListingSubmissionForm({
+  businesses: providedBusinesses,
+  isLoadingBusinesses: externalLoading,
+  onSuccess,
+}) {
   const [businesses, setBusinesses] = useState(providedBusinesses || []);
-  const [isLoadingBusinesses, setIsLoadingBusinesses] = useState(!providedBusinesses);
+  const [internalLoading, setInternalLoading] = useState(providedBusinesses === undefined);
   const [loadError, setLoadError] = useState('');
+
+  const isLoadingBusinesses =
+    externalLoading !== undefined ? externalLoading : internalLoading;
 
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
@@ -25,15 +32,15 @@ export function ListingSubmissionForm({ businesses: providedBusinesses, onSucces
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (providedBusinesses) {
+    if (providedBusinesses !== undefined) {
       setBusinesses(providedBusinesses);
-      setIsLoadingBusinesses(false);
+      setInternalLoading(false);
       return;
     }
 
     let cancelled = false;
     async function loadBusinesses() {
-      setIsLoadingBusinesses(true);
+      setInternalLoading(true);
       setLoadError('');
       try {
         const data = await getBusinesses();
@@ -46,7 +53,7 @@ export function ListingSubmissionForm({ businesses: providedBusinesses, onSucces
         }
       } finally {
         if (!cancelled) {
-          setIsLoadingBusinesses(false);
+          setInternalLoading(false);
         }
       }
     }

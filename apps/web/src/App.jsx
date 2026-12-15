@@ -1,21 +1,24 @@
-import { Route, Routes } from 'react-router-dom';
-
-function PlaceholderPage({ title }) {
-  return (
-    <main className="main-content">
-      <h1>{title}</h1>
-    </main>
-  );
-}
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navbar } from './components/shared/index.js';
+import { HomePage } from './pages/HomePage.jsx';
+import { ListingsPage } from './pages/ListingsPage.jsx';
+import { RegisterPage } from './pages/RegisterPage.jsx';
 
 export function App() {
   return (
     <div className="app-shell">
-      <Routes>
-        <Route path="/" element={<PlaceholderPage title="Ethiopian Business Directory" />} />
-        <Route path="/register" element={<PlaceholderPage title="Register Business" />} />
-        <Route path="/listings" element={<PlaceholderPage title="Listings" />} />
-      </Routes>
+      <Navbar />
+      <main className="main-content">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/listings" element={<ListingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <footer className="footer">
+        Ethiopian Business Directory &middot; Map &amp; Listing UI
+      </footer>
     </div>
   );
 }
