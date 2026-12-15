@@ -1,0 +1,50 @@
+[
+  {
+    "id": "bus-001",
+    "name": "Tomoca Coffee Bole",
+    "category": "Cafe & Coffee",
+    "address": "Cameroon St, Bole, Addis Ababa",
+    "lat": 8.9974,
+    "lng": 38.7869,
+    "phone": "+251911234567",
+    "email": "bole@tomocacoffee.et",
+    "status": "approved",
+    "description": "Historic Ethiopian coffee roastery and espresso bar serving fresh highland Arabica."
+  },
+  {
+    "id": "bus-002",
+    "name": "Abyssinia Tech Hub",
+    "category": "Technology",
+    "address": "Churchill Ave, Piazza, Addis Ababa",
+    "lat": 9.0331,
+    "lng": 38.7501,
+    "phone": "+251912345678",
+    "email": "hello@abyssiniatech.et",
+    "status": "approved",
+    "description": "Software consultancy, coworking space, and digital skills training center."
+  },
+  {
+    "id": "bus-003",
+    "name": "Zema Handloom Textiles",
+    "category": "Retail & Crafts",
+    "address": "Shiro Meda Rd, Gullele, Addis Ababa",
+    "lat": 9.0602,
+    "lng": 38.7621,
+    "phone": "+251913456789",
+    "email": "sales@zematextiles.et",
+    "status": "pending",
+    "description": "Artisanal Ethiopian cotton scarves, netela, and contemporary woven apparel."
+  },
+  {
+    "id": "bus-004",
+    "name": "Lake Tana Spice Market",
+    "category": "Food & Grocery",
+    "address": "Giorgis St, Bahir Dar",
+    "lat": 11.5936,
+    "lng": 37.3908,
+    "phone": "+251914567890",
+    "email": "orders@tanaspices.et",
+    "status": "approved",
+    "description": "Direct-sourced berbere, mitmita, korarima, and organic honey from Amhara farms."
+  }
+]
