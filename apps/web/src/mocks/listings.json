@@ -1,0 +1,24 @@
+[
+  {
+    "id": "lst-001",
+    "businessId": "bus-001",
+    "businessName": "Tomoca Coffee Bole",
+    "title": "Single-Origin Yirgacheffe & Espresso Bar",
+    "category": "Cafe & Coffee",
+    "summary": "Open daily 6:30 AM – 8:30 PM with freshly roasted beans and takeaway bags.",
+    "hours": "Mon-Sun 06:30 - 20:30",
+    "tags": ["coffee", "roastery", "bole"],
+    "status": "published"
+  },
+  {
+    "id": "lst-002",
+    "businessId": "bus-002",
+    "businessName": "Abyssinia Tech Hub",
+    "title": "Cloud Engineering & Startup Coworking",
+    "category": "Technology",
+    "summary": "Dedicated fiber internet, meeting rooms, and full-stack product delivery.",
+    "hours": "Mon-Fri 08:30 - 18:00",
+    "tags": ["coworking", "software", "piazza"],
+    "status": "published"
+  }
+]
