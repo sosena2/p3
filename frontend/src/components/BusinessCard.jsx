@@ -1,0 +1,1 @@
+﻿export default function BusinessCard() {  return null;}

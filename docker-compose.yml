@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: p3_directory
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./scripts/enable_postgis.sql:/docker-entrypoint-initdb.d/enable_postgis.sql:ro
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"

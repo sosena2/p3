@@ -1,0 +1,1 @@
+﻿// Spatial search API client functionsexport {};

@@ -1,0 +1,12 @@
+openapi: 3.0.3
+info:
+  title: Core API
+  version: 0.1.0
+  description: Core API contract (includes /api/reports/summary).
+paths:
+  /api/reports/summary:
+    get:
+      summary: Get report summary
+      responses:
+        '200':
+          description: Summary report data

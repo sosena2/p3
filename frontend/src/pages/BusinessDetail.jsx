@@ -1,0 +1,1 @@
+﻿export default function BusinessDetail() {  return null;}

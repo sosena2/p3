@@ -1,0 +1,1 @@
+﻿// Browser geolocation hookexport function useGeolocation() {  return { coords: null, error: null };}

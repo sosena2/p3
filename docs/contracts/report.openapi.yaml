@@ -1,0 +1,6 @@
+openapi: 3.0.3
+info:
+  title: Report Service API
+  version: 0.1.0
+  description: Report generation and aggregation contract.
+paths: {}

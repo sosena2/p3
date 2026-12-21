@@ -1,0 +1,6 @@
+asyncapi: 2.6.0
+info:
+  title: Notification Events
+  version: 0.1.0
+  description: Event contract for RabbitMQ queue, event names, and message body.
+channels: {}

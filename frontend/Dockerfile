@@ -1,0 +1,1 @@
+﻿FROM node:20-alpineWORKDIR /appCOPY package*.json ./RUN npm installCOPY . .EXPOSE 5173CMD ["npm", "run", "dev", "--", "--host"]
