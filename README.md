@@ -1,49 +1,204 @@
-# P3: Ethiopian Business Directory
+# P3 Ethiopian Business Directory
 
-Repository scaffold for the Software Component Design project.
+A service-based directory for discovering Ethiopian businesses. The repository brings together a Django and GeoDjango core API, an Nginx API gateway, a reporting service, and a React frontend, with PostGIS for spatial data. Supporting geocoding and notification services are also present in the repository.
 
-## Repository Structure
+## Contents
 
-- `.github/workflows/ci.yml`: Run core API, report-service, and frontend checks; build the runnable core API, gateway, and report-service images.
-- `services/core-api/`: Django REST + GeoDjango (PostGIS) service handling accounts, business registration/approvals, spatial search, and `/api/reports/summary`.
-- `services/geocoding-service/`: Address-to-coordinate service (`POST /geocode`) backed by Nominatim.
-- `services/notification-service/`: Event-driven RabbitMQ consumer and email notification sender.
-- `services/report-service/`: Directory reports (`GET /reports/directory`) and PDF/Excel export consuming `core-api` `/api/reports/summary`.
-- `frontend/`: React (Vite) + Leaflet frontend (`public/`, `src/api/`, `src/context/`, `src/hooks/`, `src/components/`, `src/pages/`, `src/utils/`, `src/tests/`).
-- `docs/`: Architecture, component interface tables, tool plan, citations, OpenAPI/AsyncAPI contracts (`docs/contracts/`), UML/ER diagrams (`docs/diagrams/`), tool outputs (`docs/tool-outputs/`), and project documentation (`docs/report/`).
-- `data/sample/businesses.csv`: Synthetic sample business dataset.
-- `scripts/`: Database setup (`enable_postgis.sql`) and seeding (`seed_businesses.py`).
-- `docker-compose.yml`: Runs PostgreSQL/PostGIS, RabbitMQ, MailHog, core API, report service, and API Gateway. The frontend can run locally with Vite.
+- [Project overview](#project-overview)
+- [Architecture](#architecture)
+- [Requirements](#requirements)
+- [Run the integrated services](#run-the-integrated-services)
+- [Run the frontend](#run-the-frontend)
+- [API routes](#api-routes)
+- [Configuration](#configuration)
+- [Development and tests](#development-and-tests)
+- [Repository layout](#repository-layout)
+- [Team responsibilities](#team-responsibilities)
 
-## Team Ownership
+## Project overview
+
+The project is organized around a core API and small supporting services:
+
+- **Accounts and roles:** registration, JWT login and refresh, and the authenticated current-user endpoint. Users have a `role` value of `member` or `admin`.
+- **Business directory:** business registration and directory data are part of the core API domain.
+- **Spatial search:** the core API uses GeoDjango and PostGIS for location-aware directory features.
+- **Reports:** the report service requests report data from the core API and can return directory reports as JSON or export files.
+- **Web client:** a React application built with Vite.
+
+Some components and contracts are still being integrated. In particular, the current core API URL configuration mounts the account routes; search and core report URL modules must be included there before those core endpoints are available through the gateway.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser[Browser / React frontend] --> Gateway[Nginx API gateway :8080]
+    Gateway -->|/api/*| Core[Django core API :8000]
+    Gateway -->|/reports/*| Report[FastAPI report service :8000]
+    Core --> DB[(PostgreSQL + PostGIS)]
+    Report -->|Authorization forwarded| Core
+    Core -. supporting integration .-> Geo[Geocoding service]
+    Core -. event integration .-> MQ[(RabbitMQ)]
+    MQ -.-> Notify[Notification service]
+```
+
+The Compose stack starts PostgreSQL/PostGIS, RabbitMQ, MailHog, the core API, report service, and gateway. The gateway is the published HTTP entry point on port `8080`. The geocoding and notification service folders are in the repository but are not currently Compose services in the root `docker-compose.yml`.
+
+## Requirements
+
+- Docker Desktop (or Docker Engine) with the Compose plugin
+- Node.js 20 or newer and npm, to run the frontend outside Docker
+- Python 3.12, for running backend tools directly on the host
+
+The core API image includes the GDAL runtime needed by GeoDjango. PostGIS is provided by the `postgis/postgis` database image.
+
+## Run the integrated services
+
+From the repository root, build and start the Compose services:
+
+```bash
+docker compose up --build
+```
+
+The first startup builds the application images and initializes the database. The core API runs migrations when it starts. To run the stack in the background:
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+Open the gateway health endpoint at <http://localhost:8080/health>. Stop the services with:
+
+```bash
+docker compose down
+```
+
+To remove the local database volume and its data as well:
+
+```bash
+docker compose down -v
+```
+
+The default Compose database settings are `postgres` / `postgres`, database `p3_directory`. Override them with environment variables or a root `.env` file. Do not commit real credentials.
+
+### Sample data
+
+`data/sample/businesses.csv` contains sample business data. The current `scripts/seed_businesses.py` is a placeholder that prints the CSV path; it does not insert rows into the database yet.
+
+## Run the frontend
+
+The frontend is not currently a service in the root Compose file. Start it separately:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite prints the local development URL when it starts. The frontend environment template is `frontend/.env.example`; review its API base URL and mock setting against the gateway and endpoints enabled in your checkout before disabling mocks.
+
+For a production build and local preview:
+
+```bash
+npm run build
+npm run preview
+```
+
+## API routes
+
+Requests to the gateway use `http://localhost:8080` as the base URL.
+
+| Route | Service | Purpose |
+| --- | --- | --- |
+| `GET /health` | Gateway | Gateway liveness response |
+| `POST /api/auth/register/` | Core API | Register a member account |
+| `POST /api/auth/token/` | Core API | Obtain an access and refresh token pair |
+| `POST /api/auth/token/refresh/` | Core API | Refresh an access token |
+| `GET /api/auth/me/` | Core API | Return the authenticated user's profile |
+| `/api/*` | Core API | Proxy all API requests to Django, preserving the Authorization header |
+| `/reports/*` | Report service | Proxy report endpoints, preserving the Authorization header |
+
+Send the access token as `Authorization: Bearer <access-token>` on protected requests. The report service forwards the caller's token to the core API; report authorization is enforced by the core API. See `services/report-service/README.md` for its endpoints and configuration.
+
+Search and core report endpoints depend on the relevant URL modules being mounted in `services/core-api/config/urls.py`. Check the code in your branch for the current integration state before relying on those routes.
+
+## Configuration
+
+Root Compose reads optional values from a `.env` file or the shell. Main database and Django settings include:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `POSTGRES_USER` | `postgres` | Database username |
+| `POSTGRES_PASSWORD` | `postgres` | Database password for local development |
+| `POSTGRES_DB` | `p3_directory` | Database name |
+| `DJANGO_SECRET_KEY` | Development-only placeholder | Django signing key; set a private value outside local development |
+| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,core-api` | Comma-separated Django host allowlist |
+| `CORE_API_URL` | `http://core-api:8000` for Compose | Core API URL used by report-service |
+
+Within Compose, services address each other by service name (for example, `core-api` and `postgres`). From the host, the gateway is exposed on port `8080`; the core API and report service are not published directly by the root Compose file.
+
+## Development and tests
+
+### Core API
+
+The core API is under `services/core-api`. Its configured Django settings modules are `config.settings.dev` and `config.settings.prod`.
+
+```bash
+cd services/core-api
+python -m pip install -r requirements.txt pytest pytest-django
+```
+
+Set the database environment variables and ensure a PostGIS database and GDAL runtime are available, then run:
+
+```bash
+python manage.py migrate
+python -m pytest
+```
+
+### Report service
+
+The reporting service is under `services/report-service` and has its own README with endpoint details. Run its tests with:
+
+```bash
+cd services/report-service
+python -m pip install -r requirements.txt pytest
+python -m pytest
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm ci
+npm test
+npm run build
+```
+
+GitHub Actions runs the core API tests, report-service tests, frontend tests and build, and Docker image builds for the core API, gateway, and report service on pushes to `main` and `feature/**`. Pull requests targeting `main` also run CI.
+
+## Repository layout
+
+```text
+.
+├── .github/workflows/ci.yml       # GitHub Actions checks
+├── data/sample/                   # Sample business data
+├── docs/                          # Architecture and project documentation
+├── frontend/                      # React + Vite client
+├── scripts/                       # Database setup and data utilities
+├── services/
+│   ├── api-gateway/               # Nginx reverse proxy
+│   ├── core-api/                  # Django REST + GeoDjango API
+│   ├── geocoding-service/         # Geocoding component
+│   ├── notification-service/      # Notification component
+│   └── report-service/            # FastAPI report and export service
+└── docker-compose.yml             # Local integrated services
+```
+
+## Team responsibilities
 
 | Component | Owner |
 | --- | --- |
-| Authentication & Roles, API Gateway / Core API, CI/CD & Deployment | Sosena Gossaye |
-| Business Registration, Geocoding Service | Sosena Tilahun |
-| Spatial Search, Report Management (`core-api` reports & `report-service`) | Rebika |
-| Map & Listing UI, Report UI, Figma & Frontend User Stories | Sosina Ayele |
-| Notification Service, Jira Administration | Redeat Birhane |
-
-## Setup
-
-1. Start the services currently wired into Compose:
-   ```bash
-   docker compose up --build
-   ```
-   The API Gateway is available at `http://localhost:8080`, the frontend dev server at `http://localhost:5173` when started separately, and the MailHog inbox at `http://localhost:8025`.
-2. Start the frontend in a separate terminal:
-   ```bash
-   cd frontend
-   npm ci
-   ```
-   Set `VITE_API_URL=http://localhost:8080` in the shell before running the dev server, then run:
-   ```bash
-   npm run dev -- --host 0.0.0.0
-   ```
-3. Seed sample data after the business API and its seed interface are available:
-   ```bash
-   python scripts/seed_businesses.py
-   ```
-
-The Compose stack is not yet a full-system launch: geocoding and notification service containers are pending completion of their service files and Docker packaging. The seed script also depends on the business registration API being available.
+| Authentication and roles, API gateway / core API, CI/CD and deployment | Sosena Gossaye |
+| Business registration and geocoding service | Sosena Tilahun |
+| Spatial search and report management | Rebika |
+| Map and listing UI, report UI, Figma and frontend user stories | Sosina Ayele |
+| Notification service and Jira administration | Redeat Birhane |
