@@ -1,3 +1,4 @@
+
 services:
   postgres:
     image: postgis/postgis:16-3.4
@@ -27,6 +28,17 @@ services:
     ports:
       - "1025:1025"
       - "8025:8025"
+
+  notification-service:
+    build: ./services/notification-service
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+    depends_on:
+      - rabbitmq
+      - mailhog
+    restart: unless-stopped
 
   core-api:
     build: ./services/core-api

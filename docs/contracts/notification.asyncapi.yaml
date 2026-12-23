@@ -1,6 +1,153 @@
 asyncapi: 2.6.0
 info:
   title: Notification Events
-  version: 0.1.0
-  description: Event contract for RabbitMQ queue, event names, and message body.
-channels: {}
+  version: 1.0.0
+  description: Listing lifecycle events. Publish to the durable topic exchange business.events with the
+    event name as routing key.
+x-consumer-queue: notification.listing-events
+channels:
+  listing_submitted:
+    description: A business owner submitted a listing.
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: business.events
+          type: topic
+          durable: true
+    publish:
+      operationId: listing_submitted
+      summary: core-api publishes; notification-service consumes.
+      message:
+        name: listing_submitted
+        contentType: application/json
+        payload:
+          type: object
+          required:
+          - event
+          - recipient
+          - data
+          properties:
+            event:
+              type: string
+              const: listing_submitted
+            recipient:
+              type: string
+              format: email
+            data:
+              type: object
+              required:
+              - business_id
+              - business_name
+              properties:
+                business_id:
+                  type: integer
+                business_name:
+                  type: string
+                  minLength: 1
+                reason:
+                  type: string
+        examples:
+        - payload:
+            event: listing_submitted
+            recipient: owner@example.com
+            data:
+              business_id: 12
+              business_name: Abeba Cafe
+  listing_approved:
+    description: An administrator approved a listing.
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: business.events
+          type: topic
+          durable: true
+    publish:
+      operationId: listing_approved
+      summary: core-api publishes; notification-service consumes.
+      message:
+        name: listing_approved
+        contentType: application/json
+        payload:
+          type: object
+          required:
+          - event
+          - recipient
+          - data
+          properties:
+            event:
+              type: string
+              const: listing_approved
+            recipient:
+              type: string
+              format: email
+            data:
+              type: object
+              required:
+              - business_id
+              - business_name
+              properties:
+                business_id:
+                  type: integer
+                business_name:
+                  type: string
+                  minLength: 1
+                reason:
+                  type: string
+        examples:
+        - payload:
+            event: listing_approved
+            recipient: owner@example.com
+            data:
+              business_id: 12
+              business_name: Abeba Cafe
+  listing_rejected:
+    description: An administrator rejected a listing.
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: business.events
+          type: topic
+          durable: true
+    publish:
+      operationId: listing_rejected
+      summary: core-api publishes; notification-service consumes.
+      message:
+        name: listing_rejected
+        contentType: application/json
+        payload:
+          type: object
+          required:
+          - event
+          - recipient
+          - data
+          properties:
+            event:
+              type: string
+              const: listing_rejected
+            recipient:
+              type: string
+              format: email
+            data:
+              type: object
+              required:
+              - business_id
+              - business_name
+              properties:
+                business_id:
+                  type: integer
+                business_name:
+                  type: string
+                  minLength: 1
+                reason:
+                  type: string
+        examples:
+        - payload:
+            event: listing_rejected
+            recipient: owner@example.com
+            data:
+              business_id: 12
+              business_name: Abeba Cafe
+              reason: Address is incomplete
