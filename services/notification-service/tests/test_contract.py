@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import yaml
@@ -6,16 +7,29 @@ import yaml
 from app.email_sender import build_email
 from app.schemas import EVENTS, parse_message
 
-CONTRACT = (Path(__file__).resolve().parents[3]
-            / "docs" / "contracts" / "notification.asyncapi.yaml")
+
+if "NOTIFICATION_CONTRACT_PATH" in os.environ:
+    CONTRACT = Path(os.environ["NOTIFICATION_CONTRACT_PATH"])
+else:
+    CONTRACT = (
+        Path(__file__).resolve().parents[3]
+        / "docs"
+        / "contracts"
+        / "notification.asyncapi.yaml"
+    )
 
 
 def test_contract_and_consumer_agree():
-    channels = yaml.safe_load(CONTRACT.read_text(encoding="utf-8-sig"))["channels"]
+    channels = yaml.safe_load(
+        CONTRACT.read_text(encoding="utf-8-sig")
+    )["channels"]
+
     assert set(channels) == set(EVENTS)
 
     for name, channel in channels.items():
         for example in channel["publish"]["message"]["examples"]:
-            event = parse_message(json.dumps(example["payload"]).encode())
+            event = parse_message(
+                json.dumps(example["payload"]).encode()
+            )
             assert event.event == name
             assert event.business_name in build_email(event)["Subject"]

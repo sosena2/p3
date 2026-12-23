@@ -15,3 +15,19 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672"
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  notification-service:
+    build: ./services/notification-service
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+    depends_on:
+      - rabbitmq
+      - mailhog
+    restart: unless-stopped

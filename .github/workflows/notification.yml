@@ -38,3 +38,9 @@ jobs:
           SMTP_PORT: "1025"
           MAILHOG_URL: http://localhost:8025
         run: python -m pytest -v
+  docker-build:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v4
+        - name: Build the production image
+          run: docker build -t notification-service services/notification-service
