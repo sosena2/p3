@@ -1,6 +1,52 @@
+```yaml
 openapi: 3.0.3
+
 info:
   title: Geocoding Service API
-  version: 0.1.0
-  description: Address-to-coordinate geocoding contract.
-paths: {}
+  version: 1.0.0
+  description: Converts business addresses into geographic coordinates using OpenStreetMap Nominatim.
+
+servers:
+  - url: http://localhost:8001
+
+paths:
+  /geocode:
+    post:
+      summary: Convert a business address into coordinates
+      operationId: geocodeAddress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - address
+              properties:
+                address:
+                  type: string
+                  example: Bole, Addis Ababa, Ethiopia
+      responses:
+        '200':
+          description: Address successfully geocoded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address:
+                    type: string
+                  latitude:
+                    type: number
+                    format: double
+                  longitude:
+                    type: number
+                    format: double
+        '400':
+          description: Invalid or missing address
+        '404':
+          description: Address could not be found
+        '502':
+          description: Geocoding provider unavailable
+```
+
