@@ -1,6 +1,295 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
-  title: Report Service API
-  version: 0.1.0
-  description: Report generation and aggregation contract.
-paths: {}
+  title: report-service API
+  description: Directory reports, filter options and PDF/Excel/CSV export. Calls core-api;
+    admin only.
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      tags:
+      - system
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /reports/directory:
+    get:
+      tags:
+      - reports
+      summary: Businesses grouped by category and/or area (admin only)
+      operationId: directory_reports_directory_get
+      parameters:
+      - name: group_by
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 'Comma list of category, sub_city, region. Default: category'
+          title: Group By
+        description: 'Comma list of category, sub_city, region. Default: category'
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Category
+      - name: sub_city
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Sub City
+      - name: region
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Region
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DirectoryReport'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /reports/filters:
+    get:
+      tags:
+      - reports
+      summary: Values for the dashboard filter dropdowns (admin only)
+      operationId: filters_reports_filters_get
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilterOptions'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /reports/directory/export:
+    get:
+      tags:
+      - reports
+      summary: Download the report as Excel, PDF or CSV (admin only)
+      operationId: export_reports_directory_export_get
+      parameters:
+      - name: group_by
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Group By
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Category
+      - name: sub_city
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Sub City
+      - name: region
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Region
+      - name: file_type
+        in: query
+        required: false
+        schema:
+          type: string
+          description: xlsx (default), pdf or csv
+          default: xlsx
+          title: File Type
+        description: xlsx (default), pdf or csv
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/octet-stream: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    DirectoryReport:
+      properties:
+        group_by:
+          items:
+            type: string
+          type: array
+          title: Group By
+        filters:
+          additionalProperties:
+            type: string
+          type: object
+          title: Filters
+        total:
+          type: integer
+          title: Total
+        rows:
+          items:
+            $ref: '#/components/schemas/SummaryRow'
+          type: array
+          title: Rows
+      type: object
+      required:
+      - group_by
+      - filters
+      - total
+      - rows
+      title: DirectoryReport
+    FilterOptions:
+      properties:
+        category:
+          items:
+            type: string
+          type: array
+          title: Category
+        sub_city:
+          items:
+            type: string
+          type: array
+          title: Sub City
+        region:
+          items:
+            type: string
+          type: array
+          title: Region
+      type: object
+      required:
+      - category
+      - sub_city
+      - region
+      title: FilterOptions
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    Health:
+      properties:
+        status:
+          type: string
+          title: Status
+        component:
+          type: string
+          title: Component
+      type: object
+      required:
+      - status
+      - component
+      title: Health
+    SummaryRow:
+      properties:
+        category:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Category
+        sub_city:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sub City
+        region:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Region
+        count:
+          type: integer
+          title: Count
+      type: object
+      required:
+      - count
+      title: SummaryRow
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
