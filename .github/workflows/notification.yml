@@ -1,0 +1,40 @@
+name: Notification service
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      rabbitmq:
+        image: rabbitmq:3-management
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 10s
+          --health-timeout 10s
+          --health-retries 10
+      mailhog:
+        image: mailhog/mailhog:v1.0.1
+        ports:
+          - 1025:1025
+          - 8025:8025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        working-directory: services/notification-service
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run tests
+        working-directory: services/notification-service
+        env:
+          RABBITMQ_URL: amqp://guest:guest@localhost:5672/
+          SMTP_HOST: localhost
+          SMTP_PORT: "1025"
+          MAILHOG_URL: http://localhost:8025
+        run: python -m pytest -v
