@@ -1,0 +1,59 @@
+@startuml
+title Ethiopian Business Directory - UML Component Diagram
+left to right direction
+skinparam componentStyle uml2
+
+component "Frontend\nReact + Leaflet" as Frontend
+component "API Gateway\nNginx" as Gateway
+component "Core API\nDjango REST" as Core
+component "Geocoding Service" as Geocoding
+component "Report Service" as Reports
+component "Notification Service" as Notifications
+component "RabbitMQ" as Rabbit
+database "PostgreSQL\n+ PostGIS" as Database
+component "MailHog\n(development SMTP)" as Mailhog
+cloud "Nominatim /\nOpenStreetMap" as Nominatim
+
+interface "Public HTTP API" as PublicApi
+interface "Core REST API" as CoreApi
+interface "Report REST API" as ReportApi
+interface "Geocoding REST API\nPOST /geocode" as GeocodeApi
+interface "Report Summary API\nGET /api/reports/summary" as SummaryApi
+interface "SQL + PostGIS" as SqlApi
+interface "Listing Lifecycle Events\nsubmitted / approved / rejected" as ListingEvents
+interface "SMTP" as Smtp
+interface "Geocoding Provider API" as ProviderApi
+
+Gateway -- PublicApi : provides
+Frontend ..> PublicApi : requires
+
+Core -- CoreApi : provides
+Gateway ..> CoreApi : requires
+Reports -- ReportApi : provides
+Gateway ..> ReportApi : requires
+
+Core -- SummaryApi : provides
+Reports ..> SummaryApi : requires
+Geocoding -- GeocodeApi : provides
+Core ..> GeocodeApi : requires
+Nominatim -- ProviderApi : provides
+Geocoding ..> ProviderApi : requires
+
+Database -- SqlApi : provides
+Core ..> SqlApi : requires
+
+Rabbit -- ListingEvents : provides
+Core ..> ListingEvents : publishes
+Notifications ..> ListingEvents : consumes
+Mailhog -- Smtp : provides
+Notifications ..> Smtp : requires
+
+note bottom of Core
+  Sole owner of application database access.
+  Owns authentication and listing lifecycle APIs.
+end note
+note bottom of Reports
+  No database access. Fetches grouped counts
+  from Core API and generates exports itself.
+end note
+@enduml
