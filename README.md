@@ -25,7 +25,7 @@ The project is organized around a core API and small supporting services:
 - **Reports:** the report service requests report data from the core API and can return directory reports as JSON or export files.
 - **Web client:** a React application built with Vite.
 
-Some components and contracts are still being integrated. In particular, the current core API URL configuration mounts the account routes; search and core report URL modules must be included there before those core endpoints are available through the gateway.
+The core API exposes account, spatial-search, and report-summary routes. Search returns approved businesses with coordinates inside the requested radius; report summaries are admin-only and provide grouped counts to the report service.
 
 ## Architecture
 
@@ -114,12 +114,14 @@ Requests to the gateway use `http://localhost:8080` as the base URL.
 | `POST /api/auth/token/` | Core API | Obtain an access and refresh token pair |
 | `POST /api/auth/token/refresh/` | Core API | Refresh an access token |
 | `GET /api/auth/me/` | Core API | Return the authenticated user's profile |
+| `GET /api/search/` | Core API | Public radius search of approved businesses; accepts `latitude`, `longitude`, `radius_km`, and optional `category` |
+| `GET /api/reports/summary` | Core API | Admin-only grouped counts; accepts `group_by` and optional `category`, `sub_city`, and `region` filters |
 | `/api/*` | Core API | Proxy all API requests to Django, preserving the Authorization header |
 | `/reports/*` | Report service | Proxy report endpoints, preserving the Authorization header |
 
 Send the access token as `Authorization: Bearer <access-token>` on protected requests. The report service forwards the caller's token to the core API; report authorization is enforced by the core API. See `services/report-service/README.md` for its endpoints and configuration.
 
-Search and core report endpoints depend on the relevant URL modules being mounted in `services/core-api/config/urls.py`. Check the code in your branch for the current integration state before relying on those routes.
+The route contracts are documented in `docs/contracts/core-api.openapi.yaml`.
 
 ## Configuration
 
