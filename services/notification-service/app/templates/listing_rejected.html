@@ -1,1 +1,10 @@
-﻿
+﻿<!doctype html>
+<html>
+  <body>
+    <h2>Listing not approved</h2>
+    <p><strong>{{ business_name }}</strong> was not approved.</p>
+    {% if reason %}<p>Reason: {{ reason }}</p>{% endif %}
+    <p>Listing ID: {{ business_id }}</p>
+    <p>Ethiopian Business Directory</p>
+  </body>
+</html>
