@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GET /api/reports/summary response (core-api to report-service)",
+  "type": "object",
+  "required": ["group_by", "filters", "total", "rows"],
+  "properties": {
+    "group_by": {
+      "type": "array", "minItems": 1,
+      "items": {"enum": ["category", "sub_city", "region"]}
+    },
+    "filters": {"type": "object", "additionalProperties": {"type": "string"}},
+    "total": {"type": "integer", "minimum": 0},
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["count"],
+        "properties": {
+          "category": {"type": "string"},
+          "sub_city": {"type": "string"},
+          "region": {"type": "string"},
+          "count": {"type": "integer", "minimum": 0}
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
