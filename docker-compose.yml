@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: ${POSTGRES_DB:-p3_directory}
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./scripts/enable_postgis.sql:/docker-entrypoint-initdb.d/enable_postgis.sql:ro
@@ -38,7 +38,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: ${POSTGRES_DB:-p3_directory}
-    command: ["sh", "-c", "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"]
+    command: ["sh", "-c", "attempt=0; until python manage.py migrate --noinput; do attempt=$$((attempt + 1)); if [ $$attempt -ge 10 ]; then exit 1; fi; echo \"Database not ready; retrying migration ($$attempt/10)\"; sleep 3; done; exec python manage.py runserver 0.0.0.0:8000"]
     depends_on:
       postgres:
         condition: service_healthy
