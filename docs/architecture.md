@@ -23,7 +23,7 @@ flowchart LR
     REPORT -->|GET /api/reports/summary| CORE
 ```
 
-The gateway technology is a deployment choice between Nginx and Traefik; the project plan requires reusing one of these existing components. Once the team selects one, the gateway configuration and component diagram should use that name consistently.
+The implementation selects Nginx for the API Gateway. It is reused as a reverse proxy for the public HTTP entry point and routing to backend services.
 
 ## Integration and communication
 

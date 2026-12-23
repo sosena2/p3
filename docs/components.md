@@ -1,6 +1,6 @@
 # Component Responsibilities and Interfaces
 
-This document records each system component's owner, responsibility, provided interface, and required interface. REST interfaces are documented with OpenAPI; RabbitMQ events are documented with AsyncAPI. The API Gateway technology remains a team choice between Nginx and Traefik.
+This document records each system component's owner, responsibility, provided interface, and required interface. REST interfaces are documented with OpenAPI; RabbitMQ events are documented with AsyncAPI. The API Gateway uses Nginx.
 
 | Component | Owner | Responsibility | Provided interface | Required interface |
 | --- | --- | --- | --- | --- |
@@ -13,6 +13,8 @@ This document records each system component's owner, responsibility, provided in
 | PostgreSQL/PostGIS | Infrastructure service; core API is the data owner | Persist application records and support geographic queries | SQL database with PostGIS extension, available to core API | Core API database configuration and migrations |
 | RabbitMQ | Infrastructure service | Transport listing lifecycle events to the notification consumer | Exchanges/queues and message delivery | Core API publisher and notification service consumer |
 | MailHog (development) | Infrastructure service | Capture development email for inspection | SMTP endpoint and local inbox UI | Notification service SMTP configuration |
+
+The UML component diagram is in [`diagrams/component-diagram.puml`](diagrams/component-diagram.puml). It shows the system components and their provided and required interfaces using interface lollipops and dependency connectors.
 
 ## Main interface flows
 
