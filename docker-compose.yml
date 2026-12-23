@@ -7,7 +7,13 @@ services:
       POSTGRES_DB: p3_directory
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     volumes:
+      - postgres_data:/var/lib/postgresql/data
       - ./scripts/enable_postgis.sql:/docker-entrypoint-initdb.d/enable_postgis.sql:ro
 
   rabbitmq:
@@ -15,3 +21,6 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672"
+
+volumes:
+  postgres_data:
