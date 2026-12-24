@@ -7,7 +7,7 @@ paths:
   /api/search/:
     get:
       summary: Search approved businesses near a location
-      description: Public PostGIS radius search; optional category matching is case-insensitive.
+      description: Public PostGIS radius search (any Authorization header is ignored); optional category matching is case-insensitive.
       parameters:
         - name: latitude
           in: query
@@ -30,11 +30,21 @@ paths:
             type: number
             minimum: 0
             exclusiveMinimum: true
+            maximum: 100
         - name: category
           in: query
           required: false
           schema:
             type: string
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of results (default 50).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
       responses:
         '200':
           description: Nearby approved businesses ordered by distance
@@ -49,7 +59,7 @@ paths:
   /api/reports/summary:
     get:
       summary: Get grouped business counts
-      description: Admin-only report aggregation. All business statuses are included.
+      description: Admin-only report aggregation (role admin, or staff). All business statuses are included unless the optional status filter is given.
       security:
         - bearerAuth: []
       parameters:
@@ -75,6 +85,13 @@ paths:
           required: false
           schema:
             type: string
+        - name: status
+          in: query
+          required: false
+          description: Restrict the report to one listing status; omit for all statuses.
+          schema:
+            type: string
+            enum: [approved, pending, rejected]
       responses:
         '200':
           description: Grouped business counts matching the provided filters
