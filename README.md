@@ -210,12 +210,4 @@ GitHub Actions runs the core API tests, report-service tests, frontend tests and
 └── docker-compose.yml             # Local integrated services
 ```
 
-## Team responsibilities
 
-| Component | Owner |
-| --- | --- |
-| Authentication and roles, API gateway / core API, CI/CD and deployment | Sosena Gossaye |
-| Business registration and geocoding service | Sosena Tilahun |
-| Spatial search and report management | Rebika |
-| Map and listing UI, report UI, Figma and frontend user stories | Sosina Ayele |
-| Notification service and Trello administration | Redeat Birhane |
