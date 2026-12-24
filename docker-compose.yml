@@ -1,4 +1,3 @@
-
 services:
   postgres:
     image: postgis/postgis:16-3.4
@@ -50,10 +49,18 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: ${POSTGRES_DB:-p3_directory}
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      GEOCODING_SERVICE_URL: http://geocoding-service:8000
     command: ["sh", "-c", "attempt=0; until python manage.py migrate --noinput; do attempt=$$((attempt + 1)); if [ $$attempt -ge 10 ]; then exit 1; fi; echo \"Database not ready; retrying migration ($$attempt/10)\"; sleep 3; done; exec python manage.py runserver 0.0.0.0:8000"]
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_started
+
+  geocoding-service:
+    build: ./services/geocoding-service
+    restart: unless-stopped
 
   report-service:
     build: ./services/report-service
