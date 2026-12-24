@@ -20,7 +20,8 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = ("id", "username", "email", "role")
-        read_only_fields = fields
+        class Meta:
+            model = User
+            fields = ("id", "username", "email", "password", "role")
+            read_only_fields = ("id", "role")
+            extra_kwargs = {"email": {"required": True, "allow_blank": False}}
