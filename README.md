@@ -84,6 +84,10 @@ The default Compose database settings are `postgres` / `postgres`, database `p3_
 
 `data/sample/businesses.csv` contains sample business data. The current `scripts/seed_businesses.py` is a placeholder that prints the CSV path; it does not insert rows into the database yet.
 
+### Synthetic data analysis
+
+The [Colab-ready analysis notebook](notebooks/synthetic_directory_analysis.ipynb) cleans the sample CSV, summarizes businesses by category and area, and checks radius-search behavior locally. Upload the notebook to Google Colab, then upload `data/sample/businesses.csv` when prompted.
+
 ## Run the frontend
 
 The frontend is not currently a service in the root Compose file. Start it separately:
@@ -165,6 +169,17 @@ cd services/report-service
 python -m pip install -r requirements.txt pytest
 python -m pytest
 ```
+
+### Run tests with Docker Compose
+
+If the containers are already built, run tests without installing packages from PyPI inside the containers:
+
+```bash
+docker compose run --rm core-api python manage.py test --keepdb
+docker compose run --rm report-service python -m unittest discover -s tests -t . -v
+```
+
+The core API command uses Django's built-in test runner, so `pytest` and `pytest-django` are not needed. `--keepdb` reuses the PostGIS test database if an earlier run left it behind. The report-service tests use Python's built-in `unittest` runner. Both services still require a reachable PostGIS database for the core API test suite.
 
 ### Frontend
 
