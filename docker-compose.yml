@@ -32,8 +32,11 @@ services:
     build: ./services/notification-service
     environment:
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
-      SMTP_HOST: mailhog
-      SMTP_PORT: 1025
+      SMTP_HOST: ${SMTP_HOST:-mailhog}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@directory.local}
     depends_on:
       - rabbitmq
       - mailhog
