@@ -41,6 +41,8 @@ services:
 
   core-api:
     build: ./services/core-api
+    volumes:
+      - ./services/core-api:/app
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.dev
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-development-only-change-me}
