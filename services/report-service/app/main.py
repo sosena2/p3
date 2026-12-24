@@ -23,13 +23,19 @@ app = FastAPI(
 )
 
 
-def _core_params(group_by: Optional[str], category: str, sub_city: str, region: str) -> Dict[str, str]:
+STATUSES = ("approved", "pending", "rejected")
+
+
+def _core_params(group_by: Optional[str], category: str, sub_city: str, region: str,
+                 status: str = "") -> Dict[str, str]:
     try:
         fields = parse_group_by(group_by)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    if status and status not in STATUSES:
+        raise HTTPException(status_code=400, detail=f"status must be one of: {', '.join(STATUSES)}")
     params = {"group_by": ",".join(fields)}
-    for name, value in (("category", category), ("sub_city", sub_city), ("region", region)):
+    for name, value in (("category", category), ("sub_city", sub_city), ("region", region), ("status", status)):
         if value:
             params[name] = value
     return params
@@ -63,8 +69,9 @@ def health():
          summary="Businesses grouped by category and/or area (admin only)")
 def directory(group_by: Optional[str] = Query(None, description="Comma list of category, sub_city, region. Default: category"),
               category: str = "", sub_city: str = "", region: str = "",
+              status: str = Query("", description="Optional: approved, pending or rejected (default: all)"),
               authorization: Optional[str] = Header(None)):
-    params = _core_params(group_by, category, sub_city, region)
+    params = _core_params(group_by, category, sub_city, region, status)
     data, error = _fetch(params, authorization)
     return error or data
 
@@ -85,11 +92,12 @@ def filters(authorization: Optional[str] = Header(None)):
          summary="Download the report as Excel, PDF or CSV (admin only)",
          response_class=Response, responses={200: {"content": {"application/octet-stream": {}}}})
 def export(group_by: Optional[str] = None, category: str = "", sub_city: str = "", region: str = "",
+           status: str = "",
            file_type: str = Query("xlsx", description="xlsx (default), pdf or csv"),
            authorization: Optional[str] = Header(None)):
     if file_type not in FILE_TYPES:
         raise HTTPException(status_code=400, detail=f"file_type must be one of: {', '.join(FILE_TYPES)}")
-    params = _core_params(group_by, category, sub_city, region)
+    params = _core_params(group_by, category, sub_city, region, status)
     data, error = _fetch(params, authorization)
     if error:
         return error

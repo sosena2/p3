@@ -1,3 +1,21 @@
-name,category,address,city,latitude,longitude,phone,status
-Addis Coffee Roasters,Cafe,Bole Medhanialem,Addis Ababa,8.9974,38.7868,+251-11-000-0001,approved
-Blue Nile Pharmacy,Healthcare,Piassa,Addis Ababa,9.0331,38.7501,+251-11-000-0002,approved
+name,category,sub_city,region,address,city,latitude,longitude,phone,status
+Addis Coffee Roasters,Cafe,Bole,Addis Ababa, Bole Medhanialem,Addis Ababa,8.9974,38.7868,+251-11-000-0001,approved
+Blue Nile Pharmacy,Healthcare,Arada,Addis Ababa,Piassa,Addis Ababa,9.0331,38.7501,+251-11-000-0002,approved
+Habesha Book Center,Books,Arada,Addis Ababa,Piassa Road,Addis Ababa,9.0340,38.7520,+251-11-000-0003,approved
+Green Basket Market,Grocery,Kirkos,Addis Ababa,Mexico Square,Addis Ababa,9.0100,38.7460,+251-11-000-0004,approved
+Bole Tech Solutions,Technology,Bole,Addis Ababa,Bole Road,Addis Ababa,8.9950,38.7850,+251-11-000-0005,approved
+Merkato Textile House,Clothing,Addis Ketema,Addis Ababa,Merkato,Addis Ababa,9.0300,38.7410,+251-11-000-0006,approved
+Sunrise Dental Clinic,Healthcare,Yeka,Addis Ababa,CMC Road,Addis Ababa,9.0250,38.8350,+251-11-000-0007,approved
+Unity Furniture Shop,Furniture,Nifas Silk-Lafto,Addis Ababa,Lafto,Addis Ababa,8.9700,38.7300,+251-11-000-0008,approved
+Liya Beauty Salon,Beauty,Kirkos,Addis Ababa,Sar Bet,Addis Ababa,8.9900,38.7550,+251-11-000-0009,pending
+Ethio Fresh Produce,Grocery,Bole,Addis Ababa,Bole Atlas,Addis Ababa,8.9900,38.7900,+251-11-000-0010,approved
+Abay Electronics,Electronics,Gullele,Addis Ababa,Gullele,Addis Ababa,9.0600,38.7400,+251-11-000-0011,approved
+Tana Traditional Restaurant,Restaurant,Arada,Addis Ababa,Churchill Avenue,Addis Ababa,9.0350,38.7550,+251-11-000-0012,approved
+Addis Learning Center,Education,Yeka,Addis Ababa,Megenagna,Addis Ababa,9.0200,38.8100,+251-11-000-0013,pending
+Kality Auto Parts,Automotive,Akaki-Kality,Addis Ababa,Kality,Addis Ababa,8.9000,38.7600,+251-11-000-0014,approved
+Lomi Flower Shop,Florist,Lideta,Addis Ababa,Lideta,Addis Ababa,9.0150,38.7350,+251-11-000-0015,approved
+Blue Star Laundry,Laundry,Kirkos,Addis Ababa,Bambis,Addis Ababa,9.0150,38.7650,+251-11-000-0016,rejected
+Walia Fitness Center,Fitness,Bole,Addis Ababa,Old Airport,Addis Ababa,8.9850,38.8000,+251-11-000-0017,approved
+Desta Printing Services,Printing,Addis Ketema,Addis Ababa,Merkato Area,Addis Ababa,9.0280,38.7430,+251-11-000-0018,approved
+Mekdes Fashion Studio,Clothing,Nifas Silk-Lafto,Addis Ababa,Saris,Addis Ababa,8.9500,38.7500,+251-11-000-0019,pending
+Abune Pet Care,Pet Services,Yeka,Addis Ababa,Cadisco Area,Addis Ababa,9.0350,38.8250,+251-11-000-0020,approved

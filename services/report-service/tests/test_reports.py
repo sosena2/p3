@@ -107,6 +107,25 @@ class DirectoryTests(Base):
             parse_group_by("name")
 
 
+class StatusFilterTests(Base):
+    @patch(GET)
+    def test_status_filter_is_forwarded_to_core_api(self, get):
+        get.return_value = FakeResponse(200, SUMMARY)
+        self.client.get("/reports/directory", params={"status": "approved"}, headers={"Authorization": "Bearer t"})
+        self.assertEqual(get.call_args.kwargs["params"], {"group_by": "category", "status": "approved"})
+
+    @patch(GET)
+    def test_status_filter_is_forwarded_for_exports_too(self, get):
+        get.return_value = FakeResponse(200, SUMMARY)
+        self.client.get("/reports/directory/export", params={"status": "pending", "file_type": "csv"})
+        self.assertEqual(get.call_args.kwargs["params"]["status"], "pending")
+
+    @patch(GET)
+    def test_unknown_status_is_rejected_without_calling_core_api(self, get):
+        self.assertEqual(self.client.get("/reports/directory", params={"status": "deleted"}).status_code, 400)
+        get.assert_not_called()
+
+
 class FilterTests(Base):
     @patch(GET)
     def test_filter_options_are_built_from_core_api_summaries(self, get):

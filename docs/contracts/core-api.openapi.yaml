@@ -1,12 +1,190 @@
 openapi: 3.0.3
 info:
   title: Core API
-  version: 0.1.0
-  description: Core API contract (includes /api/reports/summary).
+  version: 1.0.0
+  description: Business directory search and report aggregation endpoints.
 paths:
-  /api/reports/summary:
+  /api/search/:
     get:
-      summary: Get report summary
+      summary: Search approved businesses near a location
+      description: Public PostGIS radius search (any Authorization header is ignored); optional category matching is case-insensitive.
+      parameters:
+        - name: latitude
+          in: query
+          required: true
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+        - name: longitude
+          in: query
+          required: true
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+        - name: radius_km
+          in: query
+          required: true
+          schema:
+            type: number
+            minimum: 0
+            exclusiveMinimum: true
+            maximum: 100
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of results (default 50).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
       responses:
         '200':
-          description: Summary report data
+          description: Nearby approved businesses ordered by distance
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BusinessSearchResult'
+        '400':
+          description: Invalid search parameters
+  /api/reports/summary:
+    get:
+      summary: Get grouped business counts
+      description: Admin-only report aggregation (role admin, or staff). All business statuses are included unless the optional status filter is given.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: group_by
+          in: query
+          required: false
+          description: Comma-separated unique fields; defaults to category.
+          schema:
+            type: string
+            example: category,sub_city
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: sub_city
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: region
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          description: Restrict the report to one listing status; omit for all statuses.
+          schema:
+            type: string
+            enum: [approved, pending, rejected]
+      responses:
+        '200':
+          description: Grouped business counts matching the provided filters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportSummary'
+        '400':
+          description: Invalid grouping fields
+        '401':
+          description: Authentication required
+        '403':
+          description: Administrator access required
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    BusinessSearchResult:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - category_name
+        - sub_city_name
+        - address
+        - phone
+        - location
+        - distance_km
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        category_name:
+          type: string
+        sub_city_name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        location:
+          type: object
+          required: [type, coordinates]
+          properties:
+            type:
+              type: string
+              enum: [Point]
+            coordinates:
+              type: array
+              minItems: 2
+              maxItems: 2
+              items:
+                type: number
+        distance_km:
+          type: number
+          minimum: 0
+    ReportSummary:
+      type: object
+      required: [group_by, filters, total, rows]
+      properties:
+        group_by:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            enum: [category, sub_city, region]
+        filters:
+          type: object
+          additionalProperties:
+            type: string
+        total:
+          type: integer
+          minimum: 0
+        rows:
+          type: array
+          items:
+            type: object
+            required: [count]
+            properties:
+              category:
+                type: string
+              sub_city:
+                type: string
+              region:
+                type: string
+              count:
+                type: integer
+                minimum: 0
+            additionalProperties: false

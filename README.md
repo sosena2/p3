@@ -25,7 +25,7 @@ The project is organized around a core API and small supporting services:
 - **Reports:** the report service requests report data from the core API and can return directory reports as JSON or export files.
 - **Web client:** a React application built with Vite.
 
-Some components and contracts are still being integrated. In particular, the current core API URL configuration mounts the account routes; search and core report URL modules must be included there before those core endpoints are available through the gateway.
+The core API exposes account, spatial-search, and report-summary routes. Search returns approved businesses with coordinates inside the requested radius; report summaries are admin-only and provide grouped counts to the report service.
 
 ## Architecture
 
@@ -84,6 +84,10 @@ The default Compose database settings are `postgres` / `postgres`, database `p3_
 
 `data/sample/businesses.csv` contains sample business data. The current `scripts/seed_businesses.py` is a placeholder that prints the CSV path; it does not insert rows into the database yet.
 
+### Synthetic data analysis
+
+The [Colab-ready analysis notebook](notebooks/synthetic_directory_analysis.ipynb) cleans the sample CSV, summarizes businesses by category and area, and checks radius-search behavior locally. Upload the notebook to Google Colab, then upload `data/sample/businesses.csv` when prompted.
+
 ## Run the frontend
 
 The frontend is not currently a service in the root Compose file. Start it separately:
@@ -114,12 +118,14 @@ Requests to the gateway use `http://localhost:8080` as the base URL.
 | `POST /api/auth/token/` | Core API | Obtain an access and refresh token pair |
 | `POST /api/auth/token/refresh/` | Core API | Refresh an access token |
 | `GET /api/auth/me/` | Core API | Return the authenticated user's profile |
+| `GET /api/search/` | Core API | Public radius search of approved businesses; accepts `latitude`, `longitude`, `radius_km`, and optional `category` |
+| `GET /api/reports/summary` | Core API | Admin-only grouped counts; accepts `group_by` and optional `category`, `sub_city`, and `region` filters |
 | `/api/*` | Core API | Proxy all API requests to Django, preserving the Authorization header |
 | `/reports/*` | Report service | Proxy report endpoints, preserving the Authorization header |
 
 Send the access token as `Authorization: Bearer <access-token>` on protected requests. The report service forwards the caller's token to the core API; report authorization is enforced by the core API. See `services/report-service/README.md` for its endpoints and configuration.
 
-Search and core report endpoints depend on the relevant URL modules being mounted in `services/core-api/config/urls.py`. Check the code in your branch for the current integration state before relying on those routes.
+The route contracts are documented in `docs/contracts/core-api.openapi.yaml`.
 
 ## Configuration
 
@@ -163,6 +169,17 @@ cd services/report-service
 python -m pip install -r requirements.txt pytest
 python -m pytest
 ```
+
+### Run tests with Docker Compose
+
+If the containers are already built, run tests without installing packages from PyPI inside the containers:
+
+```bash
+docker compose run --rm core-api python manage.py test --keepdb
+docker compose run --rm report-service python -m unittest discover -s tests -t . -v
+```
+
+The core API command uses Django's built-in test runner, so `pytest` and `pytest-django` are not needed. `--keepdb` reuses the PostGIS test database if an earlier run left it behind. The report-service tests use Python's built-in `unittest` runner. Both services still require a reachable PostGIS database for the core API test suite.
 
 ### Frontend
 
