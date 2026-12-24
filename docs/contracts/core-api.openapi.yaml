@@ -105,6 +105,40 @@ paths:
           description: Authentication required
         '403':
           description: Administrator access required
+  /api/businesses/{id}/approve/:
+    patch:
+      summary: Approve a business listing (admin only)
+      description: Sets the status to approved and publishes a listing_approved event, which e-mails the owner.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: The approved business }
+        '403': { description: Caller is not an administrator }
+        '404': { description: Business not found }
+  /api/businesses/{id}/reject/:
+    patch:
+      summary: Reject a business listing (admin only)
+      description: Sets the status to rejected and publishes a listing_rejected event with the reason, which e-mails the owner.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 500, example: Address is incomplete }
+      responses:
+        '200': { description: The rejected business }
+        '403': { description: Caller is not an administrator }
+        '404': { description: Business not found }
 components:
   securitySchemes:
     bearerAuth:

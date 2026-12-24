@@ -218,4 +218,4 @@ GitHub Actions runs the core API tests, report-service tests, frontend tests and
 | Business registration and geocoding service | Sosena Tilahun |
 | Spatial search and report management | Rebika |
 | Map and listing UI, report UI, Figma and frontend user stories | Sosina Ayele |
-| Notification service and Jira administration | Redeat Birhane |
+| Notification service and Trello administration | Redeat Birhane |
