@@ -1,4 +1,4 @@
-﻿from rest_framework import permissions
+from rest_framework import permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -7,6 +7,9 @@ from .serializers import SearchQuerySerializer, SearchResultSerializer
 
 
 class BusinessSearchView(APIView):
+    # Public endpoint: ignore any Authorization header, so an expired or invalid token
+    # (for example from a logged-in user) can never turn a public search into a 401.
+    authentication_classes = []
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
@@ -18,5 +21,6 @@ class BusinessSearchView(APIView):
             longitude=parameters["longitude"],
             radius_km=parameters["radius_km"],
             category=parameters.get("category"),
+            limit=parameters["limit"],
         )
         return Response(SearchResultSerializer(businesses, many=True).data)
