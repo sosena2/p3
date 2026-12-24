@@ -27,13 +27,12 @@ def build_email(event: ListingEvent) -> EmailMessage:
     message["To"] = event.recipient
     message["Subject"] = SUBJECTS[event.event].format(name=event.business_name)
 
-    text = (f"{message['Subject']}\n\nListing ID: {event.business_id}\n"
+    text = (f"{message['Subject']}\n"
             + (f"Reason: {event.reason}\n" if event.reason else ""))
     message.set_content(text)
 
     html = _templates.get_template(f"{event.event}.html").render(
         business_name=event.business_name,
-        business_id=event.business_id,
         reason=event.reason,
     )
     message.add_alternative(html, subtype="html")
@@ -47,7 +46,7 @@ def send_email(event: ListingEvent) -> None:
     password = os.getenv("SMTP_PASSWORD")
 
     with smtplib.SMTP(host, port, timeout=10) as smtp:
-        if user:  
+        if user:
             smtp.starttls(context=ssl.create_default_context())
             smtp.login(user, password)
         smtp.send_message(build_email(event))
