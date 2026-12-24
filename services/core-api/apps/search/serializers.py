@@ -2,12 +2,16 @@
 
 from rest_framework import serializers
 
+MAX_RADIUS_KM = 100  # keeps one request from scanning the whole table
+MAX_LIMIT = 200
+
 
 class SearchQuerySerializer(serializers.Serializer):
     latitude = serializers.FloatField(min_value=-90, max_value=90)
     longitude = serializers.FloatField(min_value=-180, max_value=180)
-    radius_km = serializers.FloatField(min_value=0)
+    radius_km = serializers.FloatField(min_value=0, max_value=MAX_RADIUS_KM)
     category = serializers.CharField(required=False, allow_blank=True, trim_whitespace=True)
+    limit = serializers.IntegerField(required=False, default=50, min_value=1, max_value=MAX_LIMIT)
 
     def validate_latitude(self, value):
         if not math.isfinite(value):
