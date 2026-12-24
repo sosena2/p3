@@ -8,6 +8,8 @@ class ReportSummaryQuerySerializer(serializers.Serializer):
     category = serializers.CharField(required=False, allow_blank=True, trim_whitespace=True)
     sub_city = serializers.CharField(required=False, allow_blank=True, trim_whitespace=True)
     region = serializers.CharField(required=False, allow_blank=True, trim_whitespace=True)
+    # Optional: restrict the report to one listing status (default: all statuses, as the contract says).
+    status = serializers.ChoiceField(choices=["approved", "pending", "rejected"], required=False, allow_blank=True)
 
     def validate_group_by(self, value):
         fields = [field.strip() for field in (value or "category").split(",") if field.strip()]

@@ -9,10 +9,12 @@ GROUP_LOOKUPS = {
     "sub_city": "sub_city__name",
     "region": "sub_city__region__name",
 }
+FILTER_FIELDS = ("category", "sub_city", "region", "status")
 FILTER_LOOKUPS = {
     "category": "category__name__iexact",
     "sub_city": "sub_city__name__iexact",
     "region": "sub_city__region__name__iexact",
+    "status": "status",
 }
 
 
