@@ -56,6 +56,15 @@ paths:
           type: string
           default: ''
           title: Region
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          description: 'Optional: approved, pending or rejected (default: all)'
+          default: ''
+          title: Status
+        description: 'Optional: approved, pending or rejected (default: all)'
       - name: authorization
         in: header
         required: false
@@ -141,6 +150,13 @@ paths:
           type: string
           default: ''
           title: Region
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Status
       - name: file_type
         in: query
         required: false
