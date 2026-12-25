@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getBusinesses, submitListing } from '../../services/api.js';
 import { validateListingForm } from '../../services/validation.js';
-import { Alert, Button, Card, Input } from '../shared/index.js';
+import { Alert, Button, Card, Input, StatusBadge } from '../shared/index.js';
 
 const INITIAL_VALUES = {
   businessId: '',
@@ -11,25 +11,57 @@ const INITIAL_VALUES = {
   tags: '',
 };
 
+const STATUS_GUIDANCE = {
+  approved: {
+    variant: 'success',
+    text: 'Approved listings are live in directory search results and map markers.',
+  },
+  pending: {
+    variant: 'warning',
+    text: 'Pending listings are queued for moderator verification before appearing on the public map.',
+  },
+  rejected: {
+    variant: 'error',
+    text: 'Rejected listings require updates to address or contact details before resubmission.',
+  },
+};
+
 /**
- * Form for creating a directory listing linked to a registered business.
+ * Form for creating a directory listing linked to a registered business,
+ * displaying the business moderation StatusBadge (Pending / Approved / Rejected).
  */
 export function ListingSubmissionForm({
   businesses: providedBusinesses,
   isLoadingBusinesses: externalLoading,
+  initialBusinessId = '',
   onSuccess,
 }) {
   const [businesses, setBusinesses] = useState(providedBusinesses || []);
-  const [internalLoading, setInternalLoading] = useState(providedBusinesses === undefined);
+  const [internalLoading, setInternalLoading] = useState(
+    providedBusinesses === undefined
+  );
   const [loadError, setLoadError] = useState('');
 
   const isLoadingBusinesses =
     externalLoading !== undefined ? externalLoading : internalLoading;
 
-  const [values, setValues] = useState(INITIAL_VALUES);
+  const [values, setValues] = useState({
+    ...INITIAL_VALUES,
+    businessId: initialBusinessId ? String(initialBusinessId) : '',
+  });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ type: null, message: '' });
+  const [submittedRecord, setSubmittedRecord] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (initialBusinessId) {
+      setValues((prev) => ({
+        ...prev,
+        businessId: String(initialBusinessId),
+      }));
+    }
+  }, [initialBusinessId]);
 
   useEffect(() => {
     if (providedBusinesses !== undefined) {
@@ -63,6 +95,14 @@ export function ListingSubmissionForm({
       cancelled = true;
     };
   }, [providedBusinesses]);
+
+  const selectedBusiness = businesses.find(
+    (item) => String(item.id) === String(values.businessId)
+  );
+  const activeStatus = String(
+    submittedRecord?.status || selectedBusiness?.status || 'pending'
+  ).toLowerCase();
+  const guidance = STATUS_GUIDANCE[activeStatus] || STATUS_GUIDANCE.pending;
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -99,6 +139,7 @@ export function ListingSubmissionForm({
         tags,
       });
 
+      setSubmittedRecord(created);
       setStatus({
         type: 'success',
         message: `Listing "${created.title}" submitted successfully (ID: ${created.id}).`,
@@ -117,12 +158,24 @@ export function ListingSubmissionForm({
 
   return (
     <Card
+      padding="lg"
       title="Submit a Directory Listing"
-      subtitle="Select a registered business and add public listing details."
+      subtitle="Select a registered business, review its moderation status, and add public listing details."
+      headerAction={<StatusBadge status={activeStatus} size="md" />}
     >
       <form className="form-stack" onSubmit={handleSubmit} noValidate>
         {loadError && <Alert variant="error">{loadError}</Alert>}
         <Alert variant={status.type}>{status.message}</Alert>
+
+        {(selectedBusiness || submittedRecord) && (
+          <Alert variant={guidance.variant}>
+            <div>
+              <strong>Status: </strong>
+              <StatusBadge status={activeStatus} />{' '}
+              <span style={{ marginLeft: '0.35rem' }}>{guidance.text}</span>
+            </div>
+          </Alert>
+        )}
 
         <Input
           as="select"
@@ -135,7 +188,9 @@ export function ListingSubmissionForm({
           error={errors.businessId}
         >
           <option value="">
-            {isLoadingBusinesses ? 'Loading businesses...' : 'Choose a registered business'}
+            {isLoadingBusinesses
+              ? 'Loading businesses...'
+              : 'Choose a registered business'}
           </option>
           {businesses.map((business) => (
             <option key={business.id} value={business.id}>
@@ -188,7 +243,11 @@ export function ListingSubmissionForm({
         />
 
         <div>
-          <Button type="submit" isLoading={isSubmitting} disabled={isLoadingBusinesses}>
+          <Button
+            type="submit"
+            isLoading={isSubmitting}
+            disabled={isLoadingBusinesses}
+          >
             Submit Listing
           </Button>
         </div>

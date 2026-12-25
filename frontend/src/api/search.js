@@ -1,1 +1,1 @@
-﻿// Spatial search API client functionsexport {};
+export { searchBusinesses } from '../services/api.js';

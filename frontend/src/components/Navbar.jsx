@@ -1,1 +1,1 @@
-﻿export default function Navbar() {  return null;}
+export { Navbar as default, Navbar } from './shared/Navbar.jsx';
