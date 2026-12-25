@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { registerBusiness } from '../../services/api.js';
 import {
   BUSINESS_CATEGORIES,
@@ -9,6 +10,7 @@ import { Alert, Button, Card, Input } from '../shared/index.js';
 const INITIAL_VALUES = {
   name: '',
   category: '',
+  sub_city: '',
   address: '',
   phone: '',
   email: '',
@@ -18,10 +20,11 @@ const INITIAL_VALUES = {
 /**
  * Form for registering a new Ethiopian business into the directory.
  */
-export function BusinessRegistrationForm({ onSuccess }) {
+export function BusinessRegistrationForm({ onSuccess, onProceedToListing }) {
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ type: null, message: '' });
+  const [createdBusiness, setCreatedBusiness] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function handleChange(event) {
@@ -35,6 +38,7 @@ export function BusinessRegistrationForm({ onSuccess }) {
   async function handleSubmit(event) {
     event.preventDefault();
     setStatus({ type: null, message: '' });
+    setCreatedBusiness(null);
 
     const validationErrors = validateBusinessForm(values);
     if (Object.keys(validationErrors).length > 0) {
@@ -49,12 +53,14 @@ export function BusinessRegistrationForm({ onSuccess }) {
       const payload = {
         name: values.name.trim(),
         category: values.category.trim(),
+        sub_city: values.sub_city.trim() || 'Bole',
         address: values.address.trim(),
         phone: values.phone.trim(),
         email: values.email.trim(),
         description: values.description.trim(),
       };
       const created = await registerBusiness(payload);
+      setCreatedBusiness(created);
       setStatus({
         type: 'success',
         message: `Business "${created.name}" registered successfully (ID: ${created.id}).`,
@@ -73,6 +79,7 @@ export function BusinessRegistrationForm({ onSuccess }) {
 
   return (
     <Card
+      padding="lg"
       title="Register a Business"
       subtitle="Submit your business profile to appear in the Ethiopian Business Directory."
     >
@@ -85,7 +92,7 @@ export function BusinessRegistrationForm({ onSuccess }) {
             name="name"
             value={values.name}
             onChange={handleChange}
-            placeholder="e.g. Tomoca Coffee Bole"
+            placeholder="e.g. Addis Coffee Roasters"
             required
             error={errors.name}
           />
@@ -108,15 +115,25 @@ export function BusinessRegistrationForm({ onSuccess }) {
           </Input>
         </div>
 
-        <Input
-          label="Address"
-          name="address"
-          value={values.address}
-          onChange={handleChange}
-          placeholder="Street, sub-city, city (e.g. Bole Rd, Addis Ababa)"
-          required
-          error={errors.address}
-        />
+        <div className="form-grid">
+          <Input
+            label="Address"
+            name="address"
+            value={values.address}
+            onChange={handleChange}
+            placeholder="Street, sub-city, city (e.g. Bole Rd, Addis Ababa)"
+            required
+            error={errors.address}
+          />
+
+          <Input
+            label="Area / Sub-city"
+            name="sub_city"
+            value={values.sub_city}
+            onChange={handleChange}
+            placeholder="e.g. Bole, Arada, Kirkos"
+          />
+        </div>
 
         <div className="form-grid">
           <Input
@@ -155,10 +172,20 @@ export function BusinessRegistrationForm({ onSuccess }) {
           error={errors.description}
         />
 
-        <div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
           <Button type="submit" isLoading={isSubmitting}>
             Register Business
           </Button>
+          {createdBusiness && onProceedToListing && (
+            <Button
+              type="button"
+              variant="secondary"
+              leftIcon={<ArrowRight size={15} />}
+              onClick={() => onProceedToListing(createdBusiness)}
+            >
+              Submit Listing for {createdBusiness.name}
+            </Button>
+          )}
         </div>
       </form>
     </Card>
