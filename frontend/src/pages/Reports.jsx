@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FileSpreadsheet, FileText, RotateCcw } from 'lucide-react';
 import { ReportCharts, ReportTable } from '../components/report-dashboard/index.js';
 import {

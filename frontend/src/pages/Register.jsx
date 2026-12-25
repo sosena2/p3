@@ -1,1 +1,1 @@
-﻿export { RegisterPage as default, RegisterPage } from './RegisterPage.jsx';
+export { RegisterPage as default, RegisterPage } from './RegisterPage.jsx';

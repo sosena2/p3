@@ -1,4 +1,4 @@
-﻿import { MapPin, Phone, Star } from 'lucide-react';
+import { MapPin, Phone, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button, Card, StatusBadge } from './shared/index.js';
 
