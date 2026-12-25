@@ -1,1 +1,1 @@
-﻿export default function Home() {  return null;}
+﻿export { HomePage as default, HomePage } from './HomePage.jsx';

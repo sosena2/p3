@@ -1,1 +1,1 @@
-﻿export default function Search() {  return null;}
+﻿export { ListingsPage as default, ListingsPage } from './ListingsPage.jsx';
