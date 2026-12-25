@@ -1,4 +1,4 @@
-﻿export {
+export {
   getBusinesses,
   getBusinessById,
   registerBusiness,

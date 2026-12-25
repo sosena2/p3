@@ -1,4 +1,4 @@
-﻿export {
+export {
   getReportFilters,
   getReportSummary,
   exportReport,

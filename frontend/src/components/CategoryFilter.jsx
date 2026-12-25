@@ -1,4 +1,4 @@
-﻿import { Input } from './shared/Input.jsx';
+import { Input } from './shared/Input.jsx';
 
 /**
  * Category dropdown filter for narrowing directory listings.

@@ -1,1 +1,1 @@
-﻿export { ListingsPage as default, ListingsPage } from './ListingsPage.jsx';
+export { ListingsPage as default, ListingsPage } from './ListingsPage.jsx';
