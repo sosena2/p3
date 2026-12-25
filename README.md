@@ -87,6 +87,7 @@ The default Compose database settings are `postgres` / `postgres`, database `p3_
 ### Synthetic data analysis
 
 The [Colab-ready analysis notebook](notebooks/synthetic_directory_analysis.ipynb) cleans the sample CSV, summarizes businesses by category and area, and checks radius-search behavior locally. Upload the notebook to Google Colab, then upload `data/sample/businesses.csv` when prompted.
+Colab link:[https://colab.research.google.com/drive/1NmrOh1t2NZkDxUuf5claKnvDJScGF4BV?usp=sharing]
 
 ## Run the frontend
 
