@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 
 from app.email_sender import build_email
-from app.schemas import EVENTS, parse_message
+from app.schemas import ALL_EVENTS, ListingEvent, parse_message
 
 
 if "NOTIFICATION_CONTRACT_PATH" in os.environ:
@@ -24,7 +24,7 @@ def test_contract_and_consumer_agree():
         CONTRACT.read_text(encoding="utf-8-sig")
     )["channels"]
 
-    assert set(channels) == set(EVENTS)
+    assert set(channels) == set(ALL_EVENTS)
 
     for name, channel in channels.items():
         for example in channel["publish"]["message"]["examples"]:
@@ -32,4 +32,10 @@ def test_contract_and_consumer_agree():
                 json.dumps(example["payload"]).encode()
             )
             assert event.event == name
-            assert event.business_name in build_email(event)["Subject"]
+            message = build_email(event)
+            if isinstance(event, ListingEvent):
+                assert event.business_name in message["Subject"]
+            else:
+                body = message.get_body(("plain",)).get_content()
+                assert event.code in body
+                assert event.code not in message["Subject"]
