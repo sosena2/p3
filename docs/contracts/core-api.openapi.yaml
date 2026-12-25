@@ -2,8 +2,161 @@ openapi: 3.0.3
 info:
   title: Core API
   version: 1.0.0
-  description: Business directory search and report aggregation endpoints.
+  description: Business directory registration, spatial search, and report aggregation endpoints.
 paths:
+  /api/businesses/categories/:
+    get:
+      summary: List business categories
+      description: Public lookup returning stable category IDs and names.
+      responses:
+        '200':
+          description: Ordered list of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+              example:
+                - id: 1
+                  name: Cafe
+                - id: 2
+                  name: Healthcare
+  /api/businesses/sub-cities/:
+    get:
+      summary: List Ethiopian sub-cities and regions
+      description: Public lookup returning stable sub-city IDs and parent region names.
+      responses:
+        '200':
+          description: Ordered list of sub-cities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SubCity'
+              example:
+                - id: 1
+                  name: Bole
+                  region: 1
+                  region_name: Addis Ababa
+  /api/businesses/:
+    get:
+      summary: List caller's businesses (or all businesses for admins)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of registered businesses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Business'
+        '401':
+          description: Authentication required
+    post:
+      summary: Register a new business
+      description: Creates a pending business, geocodes the address if coordinates are omitted, and publishes a listing_submitted event.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessCreateRequest'
+            example:
+              name: Abeba Cafe
+              description: Specialty Ethiopian coffee shop.
+              category: 1
+              sub_city: 1
+              address: Bole Road
+              phone: '+251911000000'
+              email: contact@abebacafe.example.et
+      responses:
+        '201':
+          description: Business registered in pending status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+              example:
+                id: 12
+                name: Abeba Cafe
+                description: Specialty Ethiopian coffee shop.
+                category: 1
+                category_name: Cafe
+                sub_city: 1
+                sub_city_name: Bole
+                owner: 3
+                owner_email: owner@example.et
+                address: Bole Road
+                phone: '+251911000000'
+                email: contact@abebacafe.example.et
+                location: 'SRID=4326;POINT (38.7869 8.9974)'
+                latitude: 8.9974
+                longitude: 38.7869
+                status: pending
+                rejection_reason: ''
+                created_at: '2026-12-25T09:00:00Z'
+                updated_at: '2026-12-25T09:00:00Z'
+        '400':
+          description: Validation error (missing/incomplete address, invalid phone/email, or invalid coordinates)
+        '401':
+          description: Authentication required
+  /api/businesses/{id}/:
+    get:
+      summary: Retrieve a single business
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Business profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+        '404':
+          description: Business not found
+    patch:
+      summary: Update a business profile
+      description: Owners may edit pending or rejected businesses. Updating the address without explicit coordinates triggers re-geocoding; editing a rejected business resets status to pending and publishes listing_submitted.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessUpdateRequest'
+            example:
+              address: Churchill Avenue
+              phone: '+251911223344'
+      responses:
+        '200':
+          description: Updated business
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+        '400':
+          description: Validation error
+        '403':
+          description: Approved businesses can only be edited by an administrator
+        '404':
+          description: Business not found
   /api/search/:
     get:
       summary: Search approved businesses near a location
@@ -109,6 +262,8 @@ paths:
     patch:
       summary: Approve a business listing (admin only)
       description: Sets the status to approved and publishes a listing_approved event, which e-mails the owner.
+      security:
+        - bearerAuth: []
       parameters:
         - in: path
           name: id
@@ -121,22 +276,26 @@ paths:
   /api/businesses/{id}/reject/:
     patch:
       summary: Reject a business listing (admin only)
-      description: Sets the status to rejected and publishes a listing_rejected event with the reason, which e-mails the owner.
+      description: Requires a non-empty reason, sets status to rejected, and publishes a listing_rejected event with the reason.
+      security:
+        - bearerAuth: []
       parameters:
         - in: path
           name: id
           required: true
           schema: { type: integer }
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
               type: object
+              required: [reason]
               properties:
                 reason: { type: string, maxLength: 500, example: Address is incomplete }
       responses:
         '200': { description: The rejected business }
+        '400': { description: Missing or blank rejection reason }
         '403': { description: Caller is not an administrator }
         '404': { description: Business not found }
 components:
@@ -146,6 +305,68 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    Category:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    SubCity:
+      type: object
+      required: [id, name, region, region_name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        region: { type: integer }
+        region_name: { type: string }
+    BusinessCreateRequest:
+      type: object
+      required: [name, category, sub_city, address]
+      properties:
+        name: { type: string, maxLength: 200 }
+        description: { type: string }
+        category: { type: integer }
+        sub_city: { type: integer }
+        address: { type: string, maxLength: 255 }
+        phone: { type: string, maxLength: 30 }
+        email: { type: string, format: email }
+        latitude: { type: number, minimum: -90, maximum: 90, nullable: true }
+        longitude: { type: number, minimum: -180, maximum: 180, nullable: true }
+    BusinessUpdateRequest:
+      type: object
+      properties:
+        name: { type: string, maxLength: 200 }
+        description: { type: string }
+        category: { type: integer }
+        sub_city: { type: integer }
+        address: { type: string, maxLength: 255 }
+        phone: { type: string, maxLength: 30 }
+        email: { type: string, format: email }
+        latitude: { type: number, minimum: -90, maximum: 90, nullable: true }
+        longitude: { type: number, minimum: -180, maximum: 180, nullable: true }
+    Business:
+      type: object
+      required: [id, name, category, category_name, sub_city, sub_city_name, owner, owner_email, address, status]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        category: { type: integer }
+        category_name: { type: string }
+        sub_city: { type: integer }
+        sub_city_name: { type: string }
+        owner: { type: integer }
+        owner_email: { type: string, format: email }
+        address: { type: string }
+        phone: { type: string }
+        email: { type: string, format: email }
+        location: { type: string, nullable: true }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        status: { type: string, enum: [pending, approved, rejected] }
+        rejection_reason: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
     BusinessSearchResult:
       type: object
       required:

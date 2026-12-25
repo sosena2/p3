@@ -140,6 +140,8 @@ Root Compose reads optional values from a `.env` file or the shell. Main databas
 | `DJANGO_SECRET_KEY` | Development-only placeholder | Django signing key; set a private value outside local development |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,core-api` | Comma-separated Django host allowlist |
 | `CORE_API_URL` | `http://core-api:8000` for Compose | Core API URL used by report-service |
+| `GEOCODING_SERVICE_URL` | `http://geocoding-service:8000` for Compose | Geocoding service URL called during business registration and address edits |
+| `RABBITMQ_URL` | `amqp://guest:guest@rabbitmq:5672/` | RabbitMQ broker URL used by core-api to publish `business.events` |
 
 Within Compose, services address each other by service name (for example, `core-api` and `postgres`). From the host, the gateway is exposed on port `8080`; the core API and report service are not published directly by the root Compose file.
 
@@ -158,8 +160,11 @@ Set the database environment variables and ensure a PostGIS database and GDAL ru
 
 ```bash
 python manage.py migrate
+python manage.py loaddata apps/businesses/fixtures/synthetic_businesses.json
 python -m pytest
 ```
+
+After adding or pulling migrations, run `python manage.py migrate` (Compose runs it automatically on `core-api` startup). See `services/core-api/README.md` and `services/geocoding-service/README.md` for component environment variables and migration details.
 
 ### Report service
 
