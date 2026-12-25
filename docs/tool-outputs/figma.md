@@ -1,3 +1,4 @@
-# Figma Prototype
+# Figma / UI Prototype
 
-Prototype link and design notes.
+- Interactive UI prototype: <https://ethiopian-business-directory.ai.studio/>
+- Covers Home, Map & Listings (Leaflet map + search/category filters), Business Details, Business Registration, Listing Submission with status badges, and Report Dashboard with charts and PDF/Excel exports.
