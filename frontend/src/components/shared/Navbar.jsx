@@ -6,11 +6,11 @@ const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
   { to: '/listings', label: 'Map & Listings' },
   { to: '/submissions', label: 'Submissions' },
-  { to: '/reports', label: 'Reports' },
+  { to: '/reports', label: 'Dashboard' },
 ];
 
 /**
- * Sticky top navigation bar matching the Ethiopian Business Directory header.
+ * Sticky top navigation bar matching the Ethiopian Directory prototype header.
  */
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -20,9 +20,6 @@ export function Navbar() {
       <div className="eth-tricolor-bar" aria-hidden="true" />
       <div className="navbar-inner">
         <Link to="/" className="brand" onClick={() => setMenuOpen(false)}>
-          <span className="brand-mark" aria-hidden="true">
-            ET
-          </span>
           <span>Ethiopian Directory</span>
         </Link>
 

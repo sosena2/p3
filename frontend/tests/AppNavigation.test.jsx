@@ -58,7 +58,7 @@ describe('Navigation', () => {
       screen.getByRole('heading', { name: 'Listing Submissions' })
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: 'Reports' }));
+    await user.click(screen.getByRole('link', { name: 'Dashboard' }));
     expect(
       screen.getByRole('heading', { name: 'Report Dashboard' })
     ).toBeInTheDocument();
@@ -71,7 +71,7 @@ describe('Navigation', () => {
     await user.click(screen.getByRole('link', { name: 'Home' }));
     expect(
       screen.getByRole('heading', {
-        name: /Discover, map, and verify Ethiopian businesses/i,
+        name: /Find verified Ethiopian businesses by category and distance/i,
       })
     ).toBeInTheDocument();
   });

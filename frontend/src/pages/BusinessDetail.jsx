@@ -21,6 +21,7 @@ import {
   StatusBadge,
 } from '../components/shared/index.js';
 import { getBusinessById } from '../services/api.js';
+import { getBusinessImage } from './HomePage.jsx';
 
 /**
  * Business Details page displaying full profile, contact workflow, and a location map.
@@ -126,78 +127,83 @@ export function BusinessDetail() {
         </span>
       </div>
 
-      <Card padding="lg">
-        <div className="stack-md">
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.6rem' }}>
-            <StatusBadge status={business.status} size="md" />
-            <span className="field-hint" style={{ fontWeight: 600 }}>
-              {business.category}
-            </span>
-            {typeof business.rating === 'number' && (
-              <span
-                className="tabular-nums"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.25rem',
-                  fontSize: '0.8125rem',
-                  fontWeight: 600,
-                }}
-              >
-                <Star size={14} fill="#fcdd09" color="#d4a000" aria-hidden="true" />
-                {business.rating.toFixed(1)} ({business.reviewCount} reviews)
+      <Card className="card--pad-none">
+        <div className="details-hero-grid">
+          <div className="details-hero-media">
+            <img src={getBusinessImage(business)} alt={business.name} />
+          </div>
+          <div style={{ padding: '1.5rem' }} className="stack-md">
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.6rem' }}>
+              <StatusBadge status={business.status} size="md" />
+              <span className="field-hint" style={{ fontWeight: 600 }}>
+                {business.category}
               </span>
-            )}
-          </div>
+              {typeof business.rating === 'number' && (
+                <span
+                  className="tabular-nums"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.25rem',
+                    fontSize: '0.8125rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  <Star size={14} fill="#fcdd09" color="#d4a000" aria-hidden="true" />
+                  {business.rating.toFixed(1)} ({business.reviewCount} reviews)
+                </span>
+              )}
+            </div>
 
-          <div>
-            <h1 style={{ margin: 0, fontSize: '2rem', fontWeight: 800 }}>
-              {business.name}
-            </h1>
-            <p style={{ margin: '0.5rem 0 0', color: '#4b5563' }}>
-              {business.description || 'Verified local business entry.'}
-            </p>
-          </div>
+            <div>
+              <h1 style={{ margin: 0, fontSize: '2rem', fontWeight: 800 }}>
+                {business.name}
+              </h1>
+              <p style={{ margin: '0.5rem 0 0', color: '#4b5563' }}>
+                {business.description || 'Verified local business entry.'}
+              </p>
+            </div>
 
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '0.65rem',
-              paddingTop: '0.75rem',
-              borderTop: '1px solid #f3f4f6',
-            }}
-          >
-            <Button
-              leftIcon={<MessageSquare size={15} />}
-              onClick={() => {
-                setContactStatus('');
-                setContactOpen(true);
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '0.65rem',
+                paddingTop: '0.75rem',
+                borderTop: '1px solid #f3f4f6',
               }}
             >
-              Contact Business
-            </Button>
-            {business.phone && (
-              <a href={`tel:${business.phone.replace(/\s+/g, '')}`}>
-                <Button variant="secondary" leftIcon={<Phone size={15} />}>
-                  Call
-                </Button>
-              </a>
-            )}
-            {business.email && (
-              <a href={`mailto:${business.email}`}>
-                <Button variant="secondary" leftIcon={<Mail size={15} />}>
-                  Email
-                </Button>
-              </a>
-            )}
-            <Button
-              variant="ghost"
-              leftIcon={copied ? <Check size={15} color="#078930" /> : <Copy size={15} />}
-              onClick={handleCopyAddress}
-            >
-              {copied ? 'Copied' : 'Copy Address'}
-            </Button>
+              <Button
+                leftIcon={<MessageSquare size={15} />}
+                onClick={() => {
+                  setContactStatus('');
+                  setContactOpen(true);
+                }}
+              >
+                Contact Business
+              </Button>
+              {business.phone && (
+                <a href={`tel:${business.phone.replace(/\s+/g, '')}`}>
+                  <Button variant="secondary" leftIcon={<Phone size={15} />}>
+                    Call
+                  </Button>
+                </a>
+              )}
+              {business.email && (
+                <a href={`mailto:${business.email}`}>
+                  <Button variant="secondary" leftIcon={<Mail size={15} />}>
+                    Email
+                  </Button>
+                </a>
+              )}
+              <Button
+                variant="ghost"
+                leftIcon={copied ? <Check size={15} color="#078930" /> : <Copy size={15} />}
+                onClick={handleCopyAddress}
+              >
+                {copied ? 'Copied' : 'Copy Address'}
+              </Button>
+            </div>
           </div>
         </div>
       </Card>

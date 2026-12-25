@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { MapPin, RotateCcw } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BusinessCard } from '../components/BusinessCard.jsx';
 import { CategoryFilter } from '../components/CategoryFilter.jsx';
@@ -14,9 +14,38 @@ import {
 } from '../components/shared/index.js';
 import { getBusinesses } from '../services/api.js';
 
+const CITY_CENTERS = {
+  'Addis Ababa': { lat: 9.0054, lng: 38.7636, zoom: 12 },
+  Hawassa: { lat: 7.0504, lng: 38.4955, zoom: 13 },
+  'Bahir Dar': { lat: 11.5742, lng: 37.3614, zoom: 13 },
+  'Dire Dawa': { lat: 9.6009, lng: 41.8501, zoom: 13 },
+  Mekelle: { lat: 13.4967, lng: 39.4753, zoom: 13 },
+  Adama: { lat: 8.54, lng: 39.27, zoom: 13 },
+};
+
+const RADIUS_OPTIONS = [
+  { value: 0, label: 'Any distance' },
+  { value: 5, label: 'Within 5 km' },
+  { value: 10, label: 'Within 10 km' },
+  { value: 25, label: 'Within 25 km' },
+  { value: 100, label: 'Within 100 km' },
+  { value: 500, label: 'Nationwide (500 km)' },
+];
+
+function distanceKm(lat1, lng1, lat2, lng2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const earthKm = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * earthKm * Math.asin(Math.sqrt(a));
+}
+
 /**
- * Interactive Map & Listings directory page with search, category/area filters,
- * synced card selection, and Leaflet map markers/popups.
+ * Interactive Map & Listings directory page with search, category, city, and radius
+ * filters, synced card selection, and Leaflet map markers/popups.
  */
 export function ListingsPage() {
   const navigate = useNavigate();
@@ -28,7 +57,8 @@ export function ListingsPage() {
 
   const [query, setQuery] = useState(() => searchParams.get('q') || '');
   const [category, setCategory] = useState(() => searchParams.get('category') || '');
-  const [area, setArea] = useState('');
+  const [city, setCity] = useState(() => searchParams.get('city') || '');
+  const [radiusKm, setRadiusKm] = useState(() => Number(searchParams.get('radius') || 0));
   const [selectedId, setSelectedId] = useState(null);
 
   async function loadBusinesses() {
@@ -53,13 +83,15 @@ export function ListingsPage() {
     [businesses]
   );
 
-  const areas = useMemo(
-    () =>
-      Array.from(
-        new Set(businesses.map((b) => b.sub_city || b.city).filter(Boolean))
-      ).sort(),
-    [businesses]
-  );
+  const cities = useMemo(() => {
+    const merged = new Set(Object.keys(CITY_CENTERS));
+    businesses.forEach((b) => {
+      if (b.city) merged.add(b.city);
+    });
+    return Array.from(merged);
+  }, [businesses]);
+
+  const activeCenter = CITY_CENTERS[city] || CITY_CENTERS['Addis Ababa'];
 
   const filteredBusinesses = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -67,9 +99,19 @@ export function ListingsPage() {
       if (category && business.category !== category) {
         return false;
       }
-      const businessArea = business.sub_city || business.city || '';
-      if (area && businessArea !== area) {
+      if (city && radiusKm === 0 && business.city && business.city !== city) {
         return false;
+      }
+      if (radiusKm > 0) {
+        const km = distanceKm(
+          activeCenter.lat,
+          activeCenter.lng,
+          Number(business.lat),
+          Number(business.lng)
+        );
+        if (km > radiusKm) {
+          return false;
+        }
       }
       if (term) {
         const haystack = [
@@ -89,14 +131,15 @@ export function ListingsPage() {
       }
       return true;
     });
-  }, [businesses, query, category, area]);
+  }, [businesses, query, category, city, radiusKm, activeCenter]);
 
-  const hasFilters = Boolean(query || category || area);
+  const hasFilters = Boolean(query || category || city || radiusKm > 0);
 
   function resetFilters() {
     setQuery('');
     setCategory('');
-    setArea('');
+    setCity('');
+    setRadiusKm(0);
     setSelectedId(null);
   }
 
@@ -107,8 +150,9 @@ export function ListingsPage() {
           <h1>Map &amp; Listings</h1>
           <p className="tabular-nums">
             Showing {isLoading ? 0 : filteredBusinesses.length}{' '}
-            {filteredBusinesses.length === 1 ? 'business' : 'businesses'} across
-            Ethiopia.
+            {filteredBusinesses.length === 1 ? 'business' : 'businesses'}
+            {city ? ` near ${city}` : ' across Ethiopia'}
+            {radiusKm > 0 ? ` within ${radiusKm} km` : ''}.
           </p>
         </div>
 
@@ -138,21 +182,40 @@ export function ListingsPage() {
         />
         <Input
           as="select"
-          name="area"
-          value={area}
-          onChange={(event) => setArea(event.target.value)}
-          aria-label="Filter by area"
+          name="city"
+          value={city}
+          onChange={(event) => {
+            setSelectedId(null);
+            setCity(event.target.value);
+          }}
+          aria-label="Filter by city"
+          leftIcon={<MapPin size={15} />}
         >
-          <option value="">All areas &amp; cities</option>
-          {areas.map((item) => (
+          <option value="">All Ethiopian cities</option>
+          {cities.map((item) => (
             <option key={item} value={item}>
               {item}
             </option>
           ))}
         </Input>
+        <Input
+          as="select"
+          name="radius"
+          value={String(radiusKm)}
+          onChange={(event) => setRadiusKm(Number(event.target.value))}
+          aria-label="Filter by radius"
+        >
+          {RADIUS_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </Input>
       </section>
 
-      {isLoading && <LoadingState label="Loading map and business listings..." count={4} />}
+      {isLoading && (
+        <LoadingState label="Loading map and business listings..." count={4} />
+      )}
 
       {!isLoading && error && (
         <ErrorState
@@ -165,7 +228,7 @@ export function ListingsPage() {
       {!isLoading && !error && filteredBusinesses.length === 0 && (
         <EmptyState
           title="No matching businesses found"
-          description="Try clearing your search keywords or switching category and area filters."
+          description="Try widening your radius filter, selecting another city, or clearing search keywords."
           actionLabel="Clear all filters"
           onAction={resetFilters}
         />
@@ -188,7 +251,8 @@ export function ListingsPage() {
             <MapView
               businesses={filteredBusinesses}
               selectedId={selectedId}
-              zoom={11}
+              center={[activeCenter.lat, activeCenter.lng]}
+              zoom={city ? activeCenter.zoom : 11}
               onSelectBusiness={(id) => setSelectedId(id)}
               onNavigateDetails={(id) => navigate(`/business/${id}`)}
             />
