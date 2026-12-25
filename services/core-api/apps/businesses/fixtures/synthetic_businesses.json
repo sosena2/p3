@@ -1,0 +1,52 @@
+[
+  {
+    "model": "businesses.region",
+    "pk": 1,
+    "fields": { "name": "Addis Ababa" }
+  },
+  {
+    "model": "businesses.region",
+    "pk": 2,
+    "fields": { "name": "Amhara" }
+  },
+  {
+    "model": "businesses.subcity",
+    "pk": 1,
+    "fields": { "name": "Bole", "region": 1 }
+  },
+  {
+    "model": "businesses.subcity",
+    "pk": 2,
+    "fields": { "name": "Arada", "region": 1 }
+  },
+  {
+    "model": "businesses.subcity",
+    "pk": 3,
+    "fields": { "name": "Kirkos", "region": 1 }
+  },
+  {
+    "model": "businesses.subcity",
+    "pk": 4,
+    "fields": { "name": "Bahir Dar Center", "region": 2 }
+  },
+  {
+    "model": "businesses.category",
+    "pk": 1,
+    "fields": { "name": "Cafe" }
+  },
+  {
+    "model": "businesses.category",
+    "pk": 2,
+    "fields": { "name": "Healthcare" }
+  },
+  {
+    "model": "businesses.category",
+    "pk": 3,
+    "fields": { "name": "Technology" }
+  },
+  {
+    "model": "businesses.category",
+    "pk": 4,
+    "fields": { "name": "Grocery" }
+  }
+]
