@@ -282,8 +282,23 @@ export async function getListings() {
     return structuredClone(mockListings);
   }
 
-  const data = await apiRequest('/api/listings/', { method: 'GET' });
-  return Array.isArray(data) ? data : data?.results || [];
+  const data = await apiRequest('/api/businesses/', { method: 'GET' });
+  const list = Array.isArray(data) ? data : data?.results || [];
+  return list.map((raw) => {
+    const normalized = normalizeBusiness(raw);
+    return {
+      id: normalized.id,
+      businessId: normalized.id,
+      businessName: normalized.name,
+      title: raw.title || normalized.name,
+      category: normalized.category,
+      summary: raw.summary || normalized.description,
+      hours: raw.hours || 'Mon-Sat 08:30 - 18:00',
+      tags: Array.isArray(raw.tags) ? raw.tags : [],
+      status: normalized.status,
+      submittedDate: String(normalized.created_at).slice(0, 10),
+    };
+  });
 }
 
 export async function submitListing(listingData) {
@@ -295,7 +310,7 @@ export async function submitListing(listingData) {
       id: `lst-${String(mockListings.length + 1).padStart(3, '0')}`,
       businessName: matchedBusiness?.name || 'Registered Business',
       category: matchedBusiness?.category || 'General',
-      status: String(listingData.status || 'pending').toLowerCase(),
+      status: String(listingData.status || matchedBusiness?.status || 'pending').toLowerCase(),
       submittedDate: new Date().toISOString().slice(0, 10),
       ...listingData,
     };
@@ -303,10 +318,35 @@ export async function submitListing(listingData) {
     return structuredClone(created);
   }
 
-  return apiRequest('/api/listings/', {
-    method: 'POST',
-    body: listingData,
-  });
+  const payload = {
+    description: listingData.summary
+      ? `${listingData.title} (${listingData.hours}) - ${listingData.summary}`
+      : listingData.title,
+  };
+
+  const response = listingData.businessId
+    ? await apiRequest(`/api/businesses/${listingData.businessId}/`, {
+        method: 'PATCH',
+        body: payload,
+      })
+    : await apiRequest('/api/businesses/', {
+        method: 'POST',
+        body: { name: listingData.title, ...payload },
+      });
+
+  const normalized = normalizeBusiness(response);
+  return {
+    id: normalized.id,
+    businessId: normalized.id,
+    businessName: normalized.name,
+    title: listingData.title || normalized.name,
+    category: normalized.category,
+    summary: listingData.summary || normalized.description,
+    hours: listingData.hours || '',
+    tags: listingData.tags || [],
+    status: normalized.status,
+    submittedDate: String(normalized.created_at).slice(0, 10),
+  };
 }
 
 function buildMockReport({

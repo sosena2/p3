@@ -61,30 +61,32 @@ export function Navbar() {
         </div>
       </div>
 
-      <div className={`nav-mobile-drawer${menuOpen ? ' open' : ''}`}>
-        <nav aria-label="Mobile navigation" className="stack-sm">
-          {NAV_ITEMS.map(({ to, label, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
+      {menuOpen && (
+        <div className="nav-mobile-drawer open">
+          <nav aria-label="Mobile navigation" className="stack-sm">
+            {NAV_ITEMS.map(({ to, label, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                onClick={() => setMenuOpen(false)}
+                className={({ isActive }) =>
+                  isActive ? 'nav-link active' : 'nav-link'
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+            <Link
+              to="/register"
+              className="btn btn-primary btn-sm btn-full"
               onClick={() => setMenuOpen(false)}
-              className={({ isActive }) =>
-                isActive ? 'nav-link active' : 'nav-link'
-              }
             >
-              {label}
-            </NavLink>
-          ))}
-          <Link
-            to="/register"
-            className="btn btn-primary btn-sm btn-full"
-            onClick={() => setMenuOpen(false)}
-          >
-            Register Business
-          </Link>
-        </nav>
-      </div>
+              Register Business
+            </Link>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
