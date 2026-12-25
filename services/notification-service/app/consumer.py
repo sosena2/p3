@@ -8,7 +8,7 @@ import pika
 
 from .email_sender import send_email
 from .logging_config import configure_logging
-from .schemas import EVENTS, InvalidMessage, parse_message
+from .schemas import ALL_EVENTS, InvalidMessage, OtpEvent, parse_message
 
 log = logging.getLogger("notification")
 
@@ -20,17 +20,20 @@ RETRY_DELAY_SECONDS = 5
 
 
 def declare_topology(channel) -> None:
-    """Create the exchange and queues. Safe to run on every start."""
     channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
     channel.queue_declare(queue=FAILED_QUEUE, durable=True)
     channel.queue_declare(queue=QUEUE, durable=True, arguments={
         "x-dead-letter-exchange": "",
         "x-dead-letter-routing-key": FAILED_QUEUE,
     })
-    for event in EVENTS:
+    for event in ALL_EVENTS:
         channel.queue_bind(queue=QUEUE, exchange=EXCHANGE, routing_key=event)
     channel.basic_qos(prefetch_count=1)
 
+def _ref(event) -> str:
+    if isinstance(event, OtpEvent):
+        return "otp"
+    return f"business {event.business_id}"
 
 def handle_message(channel, method, properties, body) -> None:
     try:
@@ -44,21 +47,21 @@ def handle_message(channel, method, properties, body) -> None:
         try:
             send_email(event)
         except OSError as exc:  
-            log.warning("send failed for %s, business %s, attempt %s/%s (%s)",
-                        event.event, event.business_id, attempt, MAX_ATTEMPTS,
+            log.warning("send failed for %s, %s, attempt %s/%s (%s)",
+                        event.event, _ref(event), attempt, MAX_ATTEMPTS,
                         type(exc).__name__)
             if attempt < MAX_ATTEMPTS:
                 channel.connection.sleep(RETRY_DELAY_SECONDS)
         except Exception as exc: 
-            log.error("unexpected error for %s, business %s (%s)",
-                      event.event, event.business_id, type(exc).__name__)
+            log.error("unexpected error for %s, %s (%s)",
+                      event.event, _ref(event), type(exc).__name__)
             break
         else:
             channel.basic_ack(delivery_tag=method.delivery_tag)
-            log.info("sent %s e-mail for business %s", event.event, event.business_id)
+            log.info("sent %s e-mail for %s", event.event, _ref(event))
             return
 
-    log.error("giving up on %s for business %s", event.event, event.business_id)
+    log.error("giving up on %s for %s", event.event, _ref(event))
     channel.basic_reject(delivery_tag=method.delivery_tag, requeue=False)
 
 

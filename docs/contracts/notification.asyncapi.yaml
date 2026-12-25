@@ -151,3 +151,56 @@ channels:
               business_id: 12
               business_name: Abeba Cafe
               reason: Address is incomplete
+  email_otp_requested:
+    description: core-api asks the notification service to e-mail a one-time verification code.
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: business.events
+          type: topic
+          durable: true
+    publish:
+      operationId: email_otp_requested
+      summary: core-api publishes; notification-service consumes.
+      message:
+        name: email_otp_requested
+        contentType: application/json
+        payload:
+          type: object
+          required:
+          - event
+          - recipient
+          - data
+          properties:
+            event:
+              type: string
+              const: email_otp_requested
+            recipient:
+              type: string
+              format: email
+            data:
+              type: object
+              required:
+              - username
+              - code
+              - expires_in_minutes
+              properties:
+                username:
+                  type: string
+                  minLength: 1
+                code:
+                  type: string
+                  pattern: '^[0-9]{6}$'
+                expires_in_minutes:
+                  type: integer
+                  minimum: 1
+                  maximum: 60
+        examples:
+        - payload:
+            event: email_otp_requested
+            recipient: new.member@example.com
+            data:
+              username: newmember
+              code: '123456'
+              expires_in_minutes: 5
