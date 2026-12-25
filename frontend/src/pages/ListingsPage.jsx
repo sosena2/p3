@@ -1,103 +1,200 @@
-import { useEffect, useState } from 'react';
-import { ListingSubmissionForm } from '../components/map-listing/index.js';
-import { Alert, Card } from '../components/shared/index.js';
-import { getBusinesses, getListings } from '../services/api.js';
+import { useEffect, useMemo, useState } from 'react';
+import { RotateCcw } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { BusinessCard } from '../components/BusinessCard.jsx';
+import { CategoryFilter } from '../components/CategoryFilter.jsx';
+import { MapView } from '../components/MapView.jsx';
+import { SearchBar } from '../components/SearchBar.jsx';
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  Input,
+  LoadingState,
+} from '../components/shared/index.js';
+import { getBusinesses } from '../services/api.js';
 
 /**
- * Page for submitting a new listing and browsing submitted listings.
+ * Interactive Map & Listings directory page with search, category/area filters,
+ * synced card selection, and Leaflet map markers/popups.
  */
 export function ListingsPage() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
   const [businesses, setBusinesses] = useState([]);
-  const [listings, setListings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let cancelled = false;
+  const [query, setQuery] = useState(() => searchParams.get('q') || '');
+  const [category, setCategory] = useState(() => searchParams.get('category') || '');
+  const [area, setArea] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
 
-    async function loadDirectoryData() {
-      setIsLoading(true);
-      setError('');
-      try {
-        const [businessData, listingData] = await Promise.all([
-          getBusinesses(),
-          getListings(),
-        ]);
-        if (!cancelled) {
-          setBusinesses(Array.isArray(businessData) ? businessData : []);
-          setListings(Array.isArray(listingData) ? listingData : []);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err?.message || 'Unable to load directory data.');
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      }
+  async function loadBusinesses() {
+    setIsLoading(true);
+    setError('');
+    try {
+      const data = await getBusinesses();
+      setBusinesses(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err?.message || 'Unable to load directory listings.');
+    } finally {
+      setIsLoading(false);
     }
+  }
 
-    loadDirectoryData();
-    return () => {
-      cancelled = true;
-    };
+  useEffect(() => {
+    loadBusinesses();
   }, []);
 
-  function handleListingCreated(created) {
-    setListings((prev) => [created, ...prev]);
+  const categories = useMemo(
+    () => Array.from(new Set(businesses.map((b) => b.category).filter(Boolean))).sort(),
+    [businesses]
+  );
+
+  const areas = useMemo(
+    () =>
+      Array.from(
+        new Set(businesses.map((b) => b.sub_city || b.city).filter(Boolean))
+      ).sort(),
+    [businesses]
+  );
+
+  const filteredBusinesses = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return businesses.filter((business) => {
+      if (category && business.category !== category) {
+        return false;
+      }
+      const businessArea = business.sub_city || business.city || '';
+      if (area && businessArea !== area) {
+        return false;
+      }
+      if (term) {
+        const haystack = [
+          business.name,
+          business.category,
+          business.sub_city,
+          business.city,
+          business.address,
+          business.description,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(term)) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [businesses, query, category, area]);
+
+  const hasFilters = Boolean(query || category || area);
+
+  function resetFilters() {
+    setQuery('');
+    setCategory('');
+    setArea('');
+    setSelectedId(null);
   }
 
   return (
-    <div className="form-stack">
+    <div className="stack-md">
       <header className="page-header">
-        <h1>Directory Listings</h1>
-        <p>Publish service details for a registered business and review active listings.</p>
+        <div>
+          <h1>Map &amp; Listings</h1>
+          <p className="tabular-nums">
+            Showing {isLoading ? 0 : filteredBusinesses.length}{' '}
+            {filteredBusinesses.length === 1 ? 'business' : 'businesses'} across
+            Ethiopia.
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          {hasFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon={<RotateCcw size={14} />}
+              onClick={resetFilters}
+            >
+              Reset filters
+            </Button>
+          )}
+          <Button size="sm" onClick={() => navigate('/submissions')}>
+            Submit a Listing
+          </Button>
+        </div>
       </header>
 
-      {error && <Alert variant="error">{error}</Alert>}
+      <section className="filter-bar" aria-label="Directory filters">
+        <SearchBar value={query} onChange={setQuery} />
+        <CategoryFilter
+          categories={categories}
+          value={category}
+          onChange={setCategory}
+        />
+        <Input
+          as="select"
+          name="area"
+          value={area}
+          onChange={(event) => setArea(event.target.value)}
+          aria-label="Filter by area"
+        >
+          <option value="">All areas &amp; cities</option>
+          {areas.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </Input>
+      </section>
 
-      <ListingSubmissionForm
-        businesses={businesses}
-        isLoadingBusinesses={isLoading}
-        onSuccess={handleListingCreated}
-      />
+      {isLoading && <LoadingState label="Loading map and business listings..." count={4} />}
 
-      <section className="form-stack">
-        <h2>Recent Listings</h2>
-        {isLoading && <Alert variant="info">Loading listings...</Alert>}
-        {!isLoading && listings.length === 0 && (
-          <Alert variant="info">No listings submitted yet.</Alert>
-        )}
-        {!isLoading && listings.length > 0 && (
-          <div className="grid-cards">
-            {listings.map((listing) => (
-              <Card
-                key={listing.id}
-                title={listing.title}
-                subtitle={listing.businessName}
-                headerAction={
-                  <span className={`status-badge status-badge--${listing.status}`}>
-                    {listing.status}
-                  </span>
-                }
-              >
-                <p>{listing.summary}</p>
-                <ul className="meta-list">
-                  <li>
-                    <strong>Hours:</strong> {listing.hours}
-                  </li>
-                  {listing.tags?.length > 0 && (
-                    <li>
-                      <strong>Tags:</strong> {listing.tags.join(', ')}
-                    </li>
-                  )}
-                </ul>
-              </Card>
+      {!isLoading && error && (
+        <ErrorState
+          title="Could not load map and business listings"
+          description={error}
+          onRetry={loadBusinesses}
+        />
+      )}
+
+      {!isLoading && !error && filteredBusinesses.length === 0 && (
+        <EmptyState
+          title="No matching businesses found"
+          description="Try clearing your search keywords or switching category and area filters."
+          actionLabel="Clear all filters"
+          onAction={resetFilters}
+        />
+      )}
+
+      {!isLoading && !error && filteredBusinesses.length > 0 && (
+        <div className="split-map-layout">
+          <div className="listings-column" aria-label="Business listings">
+            {filteredBusinesses.map((business) => (
+              <BusinessCard
+                key={business.id}
+                business={business}
+                selected={String(selectedId) === String(business.id)}
+                onSelect={(id) => setSelectedId(id)}
+              />
             ))}
           </div>
-        )}
-      </section>
+
+          <div className="map-column">
+            <MapView
+              businesses={filteredBusinesses}
+              selectedId={selectedId}
+              zoom={11}
+              onSelectBusiness={(id) => setSelectedId(id)}
+              onNavigateDetails={(id) => navigate(`/business/${id}`)}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
