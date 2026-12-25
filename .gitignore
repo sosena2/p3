@@ -20,5 +20,7 @@ venv/
 # IDEs & OS
 .vscode/
 .idea/
+.gemini/
 .DS_Store
 Thumbs.db
+coverage/
