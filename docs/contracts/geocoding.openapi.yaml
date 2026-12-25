@@ -1,15 +1,28 @@
-```yaml
 openapi: 3.0.3
-
 info:
   title: Geocoding Service API
   version: 1.0.0
-  description: Converts business addresses into geographic coordinates using OpenStreetMap Nominatim.
-
+  description: Converts Ethiopian business addresses into geographic coordinates using OpenStreetMap Nominatim with caching.
 servers:
-  - url: http://localhost:8001
-
+  - url: http://localhost:8003
 paths:
+  /health:
+    get:
+      summary: Service liveness check
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Geocoding service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+              example:
+                status: healthy
   /geocode:
     post:
       summary: Convert a business address into coordinates
@@ -25,7 +38,12 @@ paths:
               properties:
                 address:
                   type: string
-                  example: Bole, Addis Ababa, Ethiopia
+                  example: Bole Road, Bole, Addis Ababa, Ethiopia
+            examples:
+              validAddress:
+                summary: Complete Addis Ababa address
+                value:
+                  address: Bole Road, Bole, Addis Ababa, Ethiopia
       responses:
         '200':
           description: Address successfully geocoded
@@ -33,6 +51,7 @@ paths:
             application/json:
               schema:
                 type: object
+                required: [address, latitude, longitude]
                 properties:
                   address:
                     type: string
@@ -42,11 +61,44 @@ paths:
                   longitude:
                     type: number
                     format: double
+              example:
+                address: Bole Road, Bole, Addis Ababa, Ethiopia
+                latitude: 8.9974
+                longitude: 38.7869
         '400':
-          description: Invalid or missing address
+          description: Missing, blank, or incomplete address
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
+              examples:
+                missingAddress:
+                  value:
+                    detail: Address is required
+                incompleteAddress:
+                  value:
+                    detail: Address is incomplete; provide a street, area, or city name
         '404':
           description: Address could not be found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
+              example:
+                detail: Address could not be found
         '502':
           description: Geocoding provider unavailable
-```
-
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
+              example:
+                detail: Geocoding provider unavailable
+components:
+  schemas:
+    ErrorDetail:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          type: string
