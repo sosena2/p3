@@ -2,7 +2,7 @@ import { useId } from 'react';
 
 /**
  * Reusable form field supporting input, textarea, and select controls with
- * consistent labels, hints, and accessible validation error messages.
+ * consistent labels, icons, hints, and accessible validation error messages.
  */
 export function Input({
   label,
@@ -13,6 +13,7 @@ export function Input({
   required = false,
   error,
   hint,
+  leftIcon = null,
   className = '',
   children,
   ...props
@@ -25,6 +26,7 @@ export function Input({
 
   const controlClass = [
     'field-control',
+    leftIcon ? 'field-control--with-icon' : '',
     error ? 'field-control--error' : '',
     className,
   ]
@@ -45,18 +47,25 @@ export function Input({
           )}
         </label>
       )}
-      <ControlTag
-        id={controlId}
-        name={name}
-        type={as === 'input' ? type : undefined}
-        required={required}
-        aria-invalid={Boolean(error)}
-        aria-describedby={describedBy}
-        className={controlClass}
-        {...props}
-      >
-        {children}
-      </ControlTag>
+      <div className="field-input-wrap">
+        {leftIcon && (
+          <span className="field-icon" aria-hidden="true">
+            {leftIcon}
+          </span>
+        )}
+        <ControlTag
+          id={controlId}
+          name={name}
+          type={as === 'input' ? type : undefined}
+          required={required}
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy}
+          className={controlClass}
+          {...props}
+        >
+          {children}
+        </ControlTag>
+      </div>
       {hint && !error && (
         <span id={hintId} className="field-hint">
           {hint}
