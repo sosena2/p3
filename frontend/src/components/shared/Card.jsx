@@ -1,11 +1,30 @@
 /**
- * Reusable surface container with optional header, action slot, and footer.
+ * Reusable surface container with optional header, action slot, interactive state, and footer.
  */
-export function Card({ title, subtitle, headerAction, footer, children, className = '' }) {
-  const classes = ['card', className].filter(Boolean).join(' ');
+export function Card({
+  title,
+  subtitle,
+  headerAction,
+  footer,
+  interactive = false,
+  selected = false,
+  padding = 'md',
+  onClick,
+  children,
+  className = '',
+}) {
+  const classes = [
+    'card',
+    interactive ? 'card--interactive' : '',
+    selected ? 'card--selected' : '',
+    padding === 'lg' ? 'card--pad-lg' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <section className={classes}>
+    <section className={classes} onClick={onClick}>
       {(title || subtitle || headerAction) && (
         <header className="card-header">
           <div>

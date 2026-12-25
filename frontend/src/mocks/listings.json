@@ -2,13 +2,14 @@
   {
     "id": "lst-001",
     "businessId": "bus-001",
-    "businessName": "Tomoca Coffee Bole",
+    "businessName": "Addis Coffee Roasters",
     "title": "Single-Origin Yirgacheffe & Espresso Bar",
     "category": "Cafe & Coffee",
-    "summary": "Open daily 6:30 AM – 8:30 PM with freshly roasted beans and takeaway bags.",
+    "summary": "Open daily with freshly roasted beans, pour-over flights, and wholesale packs.",
     "hours": "Mon-Sun 06:30 - 20:30",
     "tags": ["coffee", "roastery", "bole"],
-    "status": "published"
+    "status": "approved",
+    "submittedDate": "2026-10-14"
   },
   {
     "id": "lst-002",
@@ -16,9 +17,22 @@
     "businessName": "Abyssinia Tech Hub",
     "title": "Cloud Engineering & Startup Coworking",
     "category": "Technology",
-    "summary": "Dedicated fiber internet, meeting rooms, and full-stack product delivery.",
+    "summary": "Dedicated fiber internet, team offices, and full-stack software delivery.",
     "hours": "Mon-Fri 08:30 - 18:00",
-    "tags": ["coworking", "software", "piazza"],
-    "status": "published"
+    "tags": ["coworking", "software", "piassa"],
+    "status": "approved",
+    "submittedDate": "2026-10-20"
+  },
+  {
+    "id": "lst-003",
+    "businessId": "bus-004",
+    "businessName": "Zema Handloom Textiles",
+    "title": "Handwoven Cotton Scarves & Apparel",
+    "category": "Retail & Crafts",
+    "summary": "Custom woven orders and showroom visits in Shiro Meda.",
+    "hours": "Mon-Sat 09:00 - 18:30",
+    "tags": ["textiles", "handloom", "gullele"],
+    "status": "pending",
+    "submittedDate": "2026-11-16"
   }
 ]
