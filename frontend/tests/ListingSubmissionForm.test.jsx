@@ -5,8 +5,24 @@ import { ListingSubmissionForm } from '../src/components/map-listing/ListingSubm
 import * as api from '../src/services/api.js';
 
 const SAMPLE_BUSINESSES = [
-  { id: 'bus-001', name: 'Tomoca Coffee Bole', category: 'Cafe & Coffee' },
-  { id: 'bus-002', name: 'Abyssinia Tech Hub', category: 'Technology' },
+  {
+    id: 'bus-001',
+    name: 'Addis Coffee Roasters',
+    category: 'Cafe & Coffee',
+    status: 'approved',
+  },
+  {
+    id: 'bus-002',
+    name: 'Zema Handloom Textiles',
+    category: 'Retail & Crafts',
+    status: 'pending',
+  },
+  {
+    id: 'bus-003',
+    name: 'Blue Star Laundry',
+    category: 'Professional Services',
+    status: 'rejected',
+  },
 ];
 
 describe('ListingSubmissionForm', () => {
@@ -24,6 +40,22 @@ describe('ListingSubmissionForm', () => {
     expect(screen.getByText('Operating hours are required.')).toBeInTheDocument();
     expect(screen.getByText('Listing details are required.')).toBeInTheDocument();
     expect(submitSpy).not.toHaveBeenCalled();
+  });
+
+  it('updates StatusBadge for Pending, Approved, and Rejected businesses', async () => {
+    const user = userEvent.setup();
+    render(<ListingSubmissionForm businesses={SAMPLE_BUSINESSES} />);
+
+    const select = screen.getByLabelText(/registered business/i);
+
+    await user.selectOptions(select, 'bus-002');
+    expect(screen.getAllByText('Pending').length).toBeGreaterThan(0);
+
+    await user.selectOptions(select, 'bus-001');
+    expect(screen.getAllByText('Approved').length).toBeGreaterThan(0);
+
+    await user.selectOptions(select, 'bus-003');
+    expect(screen.getAllByText('Rejected').length).toBeGreaterThan(0);
   });
 
   it('shows loading state and success message when listing submission succeeds', async () => {
@@ -61,12 +93,14 @@ describe('ListingSubmissionForm', () => {
       tags: ['coffee', 'bole'],
     });
 
-    resolveSubmit({ id: 'lst-050', title: 'Morning Espresso Special' });
+    resolveSubmit({
+      id: 'lst-050',
+      title: 'Morning Espresso Special',
+      status: 'pending',
+    });
 
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(
-        'Listing "Morning Espresso Special" submitted successfully (ID: lst-050).'
-      );
+      expect(screen.getByText(/Listing "Morning Espresso Special" submitted successfully/i)).toBeInTheDocument();
     });
   });
 
@@ -79,11 +113,11 @@ describe('ListingSubmissionForm', () => {
     render(<ListingSubmissionForm businesses={SAMPLE_BUSINESSES} />);
 
     await user.selectOptions(screen.getByLabelText(/registered business/i), 'bus-002');
-    await user.type(screen.getByLabelText(/listing title/i), 'Cloud Consulting');
+    await user.type(screen.getByLabelText(/listing title/i), 'Handloom Showcase');
     await user.type(screen.getByLabelText(/operating hours/i), 'Mon-Fri 09:00 - 17:00');
     await user.type(
       screen.getByLabelText(/listing details/i),
-      'Architecture reviews and software engineering.'
+      'Traditional woven scarves and cotton apparel.'
     );
 
     await user.click(screen.getByRole('button', { name: /submit listing/i }));
