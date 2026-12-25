@@ -91,19 +91,37 @@ Colab link:[https://colab.research.google.com/drive/1NmrOh1t2NZkDxUuf5claKnvDJSc
 
 ## Run the frontend
 
-The frontend is not currently a service in the root Compose file. Start it separately:
+The frontend is a React + Vite application located in `frontend/` (not a service in the root Compose file).
+
+UI design / Figma prototype: <https://ethiopian-business-directory.ai.studio/>
+
+1. Copy the environment template and configure variables as needed:
 
 ```bash
 cd frontend
+cp .env.example .env
+```
+
+Frontend environment variables (`frontend/.env.example`):
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | `http://localhost:8080` | Base URL for the Nginx API gateway (`/api/*` and `/reports/*`) |
+| `VITE_USE_MOCKS` | `false` | Set to `true` to use local mock fixtures in `frontend/src/mocks/` when backend services are offline |
+
+2. Install dependencies and start the development server:
+
+```bash
 npm ci
 npm run dev
 ```
 
-Vite prints the local development URL when it starts. The frontend environment template is `frontend/.env.example`; review its API base URL and mock setting against the gateway and endpoints enabled in your checkout before disabling mocks.
+Vite prints the local development URL when it starts.
 
-For a production build and local preview:
+For tests, production build, and local preview:
 
 ```bash
+npm test
 npm run build
 npm run preview
 ```
